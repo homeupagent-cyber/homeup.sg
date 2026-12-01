@@ -210,6 +210,14 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
         </Button>
       </section>
 
+      {/* On phones the panels sit below every photo, so offer a shortcut. */}
+      <nav aria-label="Jump to" className="flex flex-wrap gap-x-4 gap-y-1 text-sm lg:hidden">
+        <span className="text-neutral-500">Jump to:</span>
+        <a href="#details" className="text-primary-700 hover:underline">Details</a>
+        <a href="#sold-details" className="text-primary-700 hover:underline">Sold details</a>
+        <a href="#originals" className="text-primary-700 hover:underline">Originals</a>
+      </nav>
+
       {actionError && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -239,7 +247,7 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
         </section>
 
         <aside className="space-y-6">
-          <section className="rounded-xl border border-neutral-200 bg-white p-4">
+          <section id="details" className="scroll-mt-4 rounded-xl border border-neutral-200 bg-white p-4">
             <h2 className="mb-2 text-sm font-semibold text-neutral-900">Details</h2>
             <dl>
               <Detail label="Last asking price" value={formatPrice(listing.last_asking_price)} />
@@ -274,9 +282,11 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
             </dl>
           </section>
 
-          <SoldDetailsForm listing={listing} onSaved={setListing} />
+          <div id="sold-details" className="scroll-mt-4">
+            <SoldDetailsForm listing={listing} onSaved={setListing} />
+          </div>
 
-          <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
+          <section id="originals" className="scroll-mt-4 space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-neutral-900">Originals</h2>
               <Button size="sm" variant="outline" disabled={!!busy} onClick={() => fileInput.current?.click()}>
