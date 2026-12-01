@@ -12,7 +12,7 @@ export function ScrollToTopButton() {
   const [visible, setVisible] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const isAdmin = pathname.startsWith("/admin");
+  const isHidden = pathname.startsWith("/admin") || pathname === "/refer";
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -23,7 +23,7 @@ export function ScrollToTopButton() {
   }, []);
 
   useEffect(() => {
-    if (isAdmin) return;
+    if (isHidden) return;
 
     const onScroll = () => {
       setVisible(window.scrollY > SHOW_AFTER_PX);
@@ -32,9 +32,9 @@ export function ScrollToTopButton() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [isAdmin]);
+  }, [isHidden]);
 
-  if (isAdmin) return null;
+  if (isHidden) return null;
 
   const scrollToTop = () => {
     window.scrollTo({
