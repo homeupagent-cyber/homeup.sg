@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ImageOff, Loader2, Search } from "lucide-react";
 import { StatusBadge } from "@/components/media/StatusBadge";
 import { flatTypeLabel, formatDate, listedAsLabel } from "@/lib/media/format";
-import type { MediaCard } from "@/lib/media/types";
+import { SHOW_ORIGINALS, type MediaCard } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 
 const SELECT =
@@ -155,7 +155,8 @@ export function MediaLibraryGrid({ detailBase }: { detailBase: string }) {
                         {[flatTypeLabel(item.flat_type), listedAsLabel(item.listed_as)].filter(Boolean).join(" · ")}
                       </p>
                       <p className="text-xs text-neutral-500">
-                        {item.photo_count} photos · {item.original_count} originals
+                        {item.photo_count} photos
+                        {SHOW_ORIGINALS ? ` · ${item.original_count} originals` : ""}
                       </p>
                       <p className="text-xs text-neutral-500">
                         First seen {formatDate(item.first_seen_at)}

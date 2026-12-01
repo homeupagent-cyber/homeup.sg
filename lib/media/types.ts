@@ -90,3 +90,11 @@ export interface SignedFile {
 }
 
 export const MAX_ORIGINAL_BYTES = 50 * 1024 * 1024;
+
+/**
+ * Originals (photographer's full-size files) are switched off: the team uses
+ * the PropertyGuru photos (decision 2026-12-01). The upload routes and the
+ * private listing-originals bucket stay in place; set this to true to bring
+ * the section back.
+ */
+export const SHOW_ORIGINALS = false;

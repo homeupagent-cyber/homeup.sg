@@ -21,7 +21,7 @@ import {
   photoUrl,
   zipFileName,
 } from "@/lib/media/format";
-import { MAX_ORIGINAL_BYTES, type MediaListing, type SignedFile } from "@/lib/media/types";
+import { MAX_ORIGINAL_BYTES, SHOW_ORIGINALS, type MediaListing, type SignedFile } from "@/lib/media/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -204,10 +204,12 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
           {busy?.startsWith("zip-web") ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileArchive className="mr-2 h-4 w-4" />}
           Web photos ({photos.length}){progress("zip-web") ? ` ${progress("zip-web")}` : ""}
         </Button>
-        <Button variant="outline" onClick={zipOriginals} disabled={!!busy || listing.original_paths.length === 0}>
-          {busy?.startsWith("zip-originals") ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileArchive className="mr-2 h-4 w-4" />}
-          Originals ({listing.original_paths.length}){progress("zip-originals") ? ` ${progress("zip-originals")}` : ""}
-        </Button>
+        {SHOW_ORIGINALS && (
+          <Button variant="outline" onClick={zipOriginals} disabled={!!busy || listing.original_paths.length === 0}>
+            {busy?.startsWith("zip-originals") ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileArchive className="mr-2 h-4 w-4" />}
+            Originals ({listing.original_paths.length}){progress("zip-originals") ? ` ${progress("zip-originals")}` : ""}
+          </Button>
+        )}
       </section>
 
       {/* On phones the panels sit below every photo, so offer a shortcut. */}
@@ -215,7 +217,9 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
         <span className="text-neutral-500">Jump to:</span>
         <a href="#details" className="text-primary-700 hover:underline">Details</a>
         <a href="#sold-details" className="text-primary-700 hover:underline">Sold details</a>
-        <a href="#originals" className="text-primary-700 hover:underline">Originals</a>
+        {SHOW_ORIGINALS && (
+          <a href="#originals" className="text-primary-700 hover:underline">Originals</a>
+        )}
       </nav>
 
       {actionError && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</p>}
@@ -286,6 +290,7 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
             <SoldDetailsForm listing={listing} onSaved={setListing} />
           </div>
 
+          {SHOW_ORIGINALS && (
           <section id="originals" className="scroll-mt-4 space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-neutral-900">Originals</h2>
@@ -340,6 +345,7 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
               </ul>
             )}
           </section>
+          )}
         </aside>
       </div>
     </div>
