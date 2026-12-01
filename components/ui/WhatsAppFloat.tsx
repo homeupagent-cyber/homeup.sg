@@ -10,6 +10,8 @@ export function WhatsAppFloat() {
   const pathname = usePathname();
 
   if (pathname?.startsWith("/roadshow")) return null;
+  // Staff-only media library: the client-facing chat button doesn't belong there.
+  if (pathname?.startsWith("/media-library")) return null;
 
   return (
     <a

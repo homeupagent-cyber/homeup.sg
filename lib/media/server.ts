@@ -5,7 +5,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { listingLabel, mediaStatus, photoUrl } from "@/lib/media/format";
+import { listingLabel, mediaStatus, photoUrl, stripUnitNumbers } from "@/lib/media/format";
+import { hasMarketingSession } from "@/lib/media/marketing-session";
 import {
   CONSENT_OPTIONS,
   MAX_ORIGINAL_BYTES,
@@ -26,17 +27,73 @@ export function json(body: unknown, status = 200) {
 }
 
 /**
- * Admin access: any signed-in Supabase user, the same rule as every other
- * /admin page (decision 2026-12-01). PR 3 adds the Marketing cookie here.
+ * Who is asking:
+ *   admin     any signed-in Supabase user, the same rule as every other
+ *             /admin page (decision 2026-12-01)
+ *   marketing a valid /media-library cookie (view and download only)
  */
-export async function requireMediaAdmin(): Promise<{ error: NextResponse | null }> {
+export type MediaView = "admin" | "marketing";
+
+async function isAdmin(): Promise<boolean> {
   const supabase = await createClient();
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
-  if (error || !user) return { error: json({ error: "Unauthorized" }, 401) };
-  return { error: null };
+  return !error && !!user;
+}
+
+export async function getMediaAccess(): Promise<MediaView | null> {
+  if (await isAdmin()) return "admin";
+  if (await hasMarketingSession()) return "marketing";
+  return null;
+}
+
+/** Edits and uploads: admins only. A Marketing cookie gets 403. */
+export async function requireMediaAdmin(): Promise<{ error: NextResponse | null }> {
+  const access = await getMediaAccess();
+  if (access === "admin") return { error: null };
+  return { error: json({ error: access ? "Forbidden" : "Unauthorized" }, access ? 403 : 401) };
+}
+
+/**
+ * Viewing: admins or Marketing. `?view=marketing` lets an admin see exactly
+ * what Marketing sees; it can only ever reduce what is returned.
+ */
+export async function requireMediaViewer(request: Request): Promise<{ view: MediaView; error: NextResponse | null }> {
+  const access = await getMediaAccess();
+  if (!access) return { view: "marketing", error: json({ error: "Unauthorized" }, 401) };
+  const asked = new URL(request.url).searchParams.get("view");
+  return { view: access === "admin" && asked !== "marketing" ? "admin" : "marketing", error: null };
+}
+
+/**
+ * The Marketing version of a row (brief Part D):
+ *   - consent No: hidden entirely (null)
+ *   - unit numbers removed from title and address
+ *   - sold price, date and source only when consent is Yes
+ *   - consent notes and originals never sent
+ */
+export function marketingView(row: MediaListing): MediaListing | null {
+  if (row.seller_consent === "no") return null;
+  const consented = row.seller_consent === "yes";
+  return {
+    ...row,
+    title: stripUnitNumbers(row.title),
+    address_line_1: stripUnitNumbers(row.address_line_1),
+    slug: null,
+    sold_date: consented ? row.sold_date : null,
+    sold_price: consented ? row.sold_price : null,
+    price_source: consented ? row.price_source : null,
+    consent_date: null,
+    consent_note: null,
+    original_paths: [],
+    sold_details_hidden: row.sold_confirmed && !consented,
+  };
+}
+
+function forView(row: MediaListing, view: MediaView): MediaListing | null {
+  return view === "marketing" ? marketingView(row) : row;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,7 +136,7 @@ function toCard(row: MediaListing): MediaCard {
  * Status depends on comparing two date columns, which the Supabase API
  * can't filter on directly.
  */
-export async function listMediaCards(filters: ListFilters): Promise<MediaCard[]> {
+export async function listMediaCards(filters: ListFilters, view: MediaView): Promise<MediaCard[]> {
   const supabase = createServiceClient();
   let query = supabase.from("listing_media_archive").select(COLUMNS).eq("hidden", false).limit(5000);
   if (filters.flatType) query = query.eq("flat_type", filters.flatType);
@@ -89,7 +146,11 @@ export async function listMediaCards(filters: ListFilters): Promise<MediaCard[]>
   if (error) throw new Error(error.message);
 
   const q = filters.q?.trim().toLowerCase() ?? "";
-  const rows = (data ?? []) as unknown as MediaListing[];
+  // Filter for the viewer first, so Marketing can't find hidden units or
+  // unit numbers through the search box.
+  const rows = ((data ?? []) as unknown as MediaListing[])
+    .map((row) => forView(row, view))
+    .filter((row): row is MediaListing => row !== null);
 
   return rows
     .filter((row) => {
@@ -110,15 +171,17 @@ export async function listMediaCards(filters: ListFilters): Promise<MediaCard[]>
     });
 }
 
-export async function getMediaListing(listingId: string): Promise<MediaListing | null> {
+export async function getMediaListing(listingId: string, view: MediaView = "admin"): Promise<MediaListing | null> {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from("listing_media_archive")
     .select(COLUMNS)
     .eq("listing_id", listingId)
+    .eq("hidden", false)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return (data as unknown as MediaListing) ?? null;
+  const row = (data as unknown as MediaListing) ?? null;
+  return row ? forView(row, view) : null;
 }
 
 // ── Sold details (Part D) ────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import {
   json,
   parseSoldDetails,
   requireMediaAdmin,
+  requireMediaViewer,
   updateSoldDetails,
 } from "@/lib/media/server";
 
@@ -11,14 +12,14 @@ export const dynamic = "force-dynamic";
 
 type Ctx = { params: { id: string } };
 
-/** GET /api/media/listings/:id: full archive row. */
-export async function GET(_request: Request, { params }: Ctx) {
-  const { error } = await requireMediaAdmin();
+/** GET /api/media/listings/:id: one listing (admins and Marketing; Marketing gets the filtered view). */
+export async function GET(request: Request, { params }: Ctx) {
+  const { view, error } = await requireMediaViewer(request);
   if (error) return error;
   if (!isUuid(params.id)) return json({ error: "Not found" }, 404);
 
   try {
-    const listing = await getMediaListing(params.id);
+    const listing = await getMediaListing(params.id, view);
     if (!listing) return json({ error: "Not found" }, 404);
     return json({ listing });
   } catch (e) {
