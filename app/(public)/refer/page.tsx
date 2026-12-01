@@ -194,7 +194,6 @@ const STAMP = `${hand.className} border-[3px] border-[#1E2126] bg-[#FBFBF8] px-[
 export default function ReferPage() {
   const shareHref = buildShareHref();
   const videoId = youTubeIdFrom(s.videoUrl);
-  const licence = s.agencyLicenceNo.trim() || "[licence no.]";
 
   return (
     <div className="min-h-screen bg-[#FBFBF8] font-body text-[#1E2126]">
@@ -463,13 +462,9 @@ export default function ReferPage() {
       <footer className="border-t-[3px] border-[#1E2126] bg-[#FBFBF8]">
         <div className="mx-auto flex max-w-[760px] flex-col gap-1.5 px-6 pb-10 pt-7 text-[14px] leading-[1.6] text-[#4A5057]">
           <span className="text-[18px] font-extrabold text-[#1E2126]">
-            Save &amp; Upgrade with Tong Boon
+            Save &amp; Upgrade with HomeUP
           </span>
           <span>Yeo Tong Boon, Co-founder, HomeUP · CEA Reg. No. R069651E</span>
-          <span>C &amp; H Properties · Estate Agent Licence No. {licence}</span>
-          <span>
-            125A Lor 2 Toa Payoh #02-138 · Mon to Sun, 9am to 9pm · +65 8087 7015
-          </span>
         </div>
       </footer>
     </div>

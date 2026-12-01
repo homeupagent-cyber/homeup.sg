@@ -37,9 +37,6 @@
  *  5. MARKETING BOOST SWITCH
  *     showMarketingBoost: true shows "A marketing boost ..." in the green
  *     reward box and in the thank-you terms. Set it to false to hide both.
- *
- *  6. AGENCY LICENCE NUMBER
- *     agencyLicenceNo: leave as "" to show the [licence no.] placeholder.
  * ============================================================================
  */
 
@@ -73,9 +70,6 @@ export const referSettings = {
 
   /* 5. MARKETING BOOST SWITCH (waiting on compliance approval) -------------- */
   showMarketingBoost: true,
-
-  /* 6. AGENCY LICENCE NUMBER ------------------------------------------------- */
-  agencyLicenceNo: "",
 };
 
 /* ----------------------------------------------------------------------------
