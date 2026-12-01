@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { href: "/admin/listings", label: "Listings" },
   { href: "/admin/listings/pg-sources", label: "Listings Sync" },
+  { href: "/admin/media", label: "Media Library" },
   { href: "/admin/listings?tab=playbook&view=articles", label: "Articles" },
   { href: "/admin/article-analytics", label: "Article Analytics" },
   { href: "/playbook", label: "Playbook" },
