@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SavingsSlider } from "@/components/ui/SavingsSlider";
@@ -17,9 +18,11 @@ const TYPE_BREADCRUMB: Record<SellPropertyType, string> = {
 interface SellSubPageHeroProps {
   content: SellPageHero;
   filterType: SellPropertyType;
+  /** Optional line under the fixed-fee card (server-rendered, e.g. a link with live counts). */
+  feeFootnote?: ReactNode;
 }
 
-export function SellSubPageHero({ content, filterType }: SellSubPageHeroProps) {
+export function SellSubPageHero({ content, filterType, feeFootnote }: SellSubPageHeroProps) {
   const plan = SELL_PLANS.find((p) => p.type === filterType);
 
   return (
@@ -67,6 +70,7 @@ export function SellSubPageHero({ content, filterType }: SellSubPageHeroProps) {
             <p className="mb-3 text-sm font-semibold text-neutral-900">Your fixed fee</p>
             <SellPlanCard filterType={filterType} />
             <p className="mt-3 text-sm font-normal text-neutral-400">{content.ctaNote}</p>
+            {feeFootnote && <div className="mt-4">{feeFootnote}</div>}
           </div>
         </div>
       </div>
