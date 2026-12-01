@@ -113,6 +113,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin/agent-profiles", request.url));
   }
 
+  // Media library: keep out of search engines (the page also has a robots meta tag).
+  if (pathname.startsWith("/admin/media")) {
+    supabaseResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+
   return supabaseResponse;
 }
 
