@@ -52,6 +52,23 @@ export function listedAsLabel(listedAs: string | null): string {
   return "";
 }
 
+/**
+ * Removes unit numbers for the Marketing view: "#10-123", "# 05 - 12A",
+ * "#B1-23", "Unit 10-123". Tidies the commas and spaces left behind.
+ */
+export function stripUnitNumbers(value: string | null): string | null {
+  if (!value) return value;
+  return value
+    .replace(/#\s*[A-Z]?\d{1,3}\s*-\s*\d{1,5}[A-Z]?\b/gi, "")
+    .replace(/\bunit\s+[A-Z]?\d{1,3}\s*-\s*\d{1,5}[A-Z]?\b/gi, "")
+    .replace(/\s+,/g, ",")
+    .replace(/,\s*,/g, ",")
+    .replace(/\(\s*\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s,]+|[\s,]+$/g, "")
+    .trim();
+}
+
 export function listingLabel(row: Pick<MediaListing, "address_line_1" | "title" | "listing_id">): string {
   return row.address_line_1?.trim() || row.title?.trim() || `Listing ${row.listing_id.slice(0, 8)}`;
 }

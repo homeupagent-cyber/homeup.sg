@@ -11,6 +11,7 @@ function shouldSkipMarkdown(pathname: string): boolean {
   if (pathname.startsWith("/api")) return true;
   if (pathname.startsWith("/_next")) return true;
   if (pathname.startsWith("/admin")) return true;
+  if (pathname.startsWith("/media-library")) return true;
   if (pathname.startsWith("/.well-known")) return true;
   if (pathname.startsWith("/images/")) return true;
   if (pathname === "/auth.md") return true;
@@ -87,6 +88,13 @@ export async function middleware(request: NextRequest) {
   if (pathname === "/") {
     const response = NextResponse.next();
     response.headers.set("Link", HOMEPAGE_LINK_HEADER);
+    return response;
+  }
+
+  // Marketing media library: staff-only, keep out of search engines.
+  if (pathname.startsWith("/media-library")) {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
 

@@ -53,6 +53,8 @@ export interface MediaListing {
   consent_note: string | null;
   marketing_notes: string | null;
   original_paths: string[];
+  /** Marketing view only: sold, but price and date withheld (consent not Yes). */
+  sold_details_hidden?: boolean;
 }
 
 /** A card in the library grid. */

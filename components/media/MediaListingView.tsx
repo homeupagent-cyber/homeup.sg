@@ -6,6 +6,7 @@ import { ArrowLeft, Download, ExternalLink, FileArchive, Loader2, Upload } from 
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/media/StatusBadge";
 import { SoldDetailsForm } from "@/components/media/SoldDetailsForm";
+import { SoldInfo } from "@/components/media/SoldInfo";
 import { createClient } from "@/lib/supabase/client";
 import { downloadFile, downloadZip } from "@/lib/media/download";
 import {
@@ -37,7 +38,17 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 
 type UploadState = { name: string; state: "waiting" | "uploading" | "done" | "error"; message?: string };
 
-export function MediaListingView({ listingId, backHref }: { listingId: string; backHref: string }) {
+export function MediaListingView({
+  listingId,
+  backHref,
+  mode = "admin",
+}: {
+  listingId: string;
+  backHref: string;
+  /** "marketing": read-only, and the API returns the Marketing version. */
+  mode?: "admin" | "marketing";
+}) {
+  const isAdmin = mode === "admin";
   const [listing, setListing] = useState<MediaListing | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -46,11 +57,11 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/media/listings/${listingId}`, { cache: "no-store" });
+    const res = await fetch(`/api/media/listings/${listingId}${isAdmin ? "" : "?view=marketing"}`, { cache: "no-store" });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error ?? "Could not load listing");
     setListing(body.listing as MediaListing);
-  }, [listingId]);
+  }, [listingId, isAdmin]);
 
   useEffect(() => {
     load().catch((e: unknown) => setLoadError(e instanceof Error ? e.message : "Could not load listing"));
@@ -216,7 +227,9 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
       <nav aria-label="Jump to" className="flex flex-wrap gap-x-4 gap-y-1 text-sm lg:hidden">
         <span className="text-neutral-500">Jump to:</span>
         <a href="#details" className="text-primary-700 hover:underline">Details</a>
-        <a href="#sold-details" className="text-primary-700 hover:underline">Sold details</a>
+        <a href="#sold-details" className="text-primary-700 hover:underline">
+          {isAdmin ? "Sold details" : "Sold details and notes"}
+        </a>
         {SHOW_ORIGINALS && (
           <a href="#originals" className="text-primary-700 hover:underline">Originals</a>
         )}
@@ -264,10 +277,21 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
               <Detail label="Delisted" value={formatDate(listing.delisted_at)} />
               <Detail label="Relisted" value={formatDate(listing.relisted_at)} />
               <Detail label="Record removed from site" value={formatDate(listing.record_deleted_at)} />
-              <Detail
-                label="Days on market"
-                value={dom !== null ? `${dom} days (approx., from HomeUP's sync date)` : null}
-              />
+              {isAdmin && (
+                <Detail
+                  label="Days on market"
+                  value={
+                    dom !== null ? (
+                      <>
+                        {dom} days
+                        <span className="block text-xs font-normal text-neutral-500">
+                          approx., from HomeUP&apos;s sync date
+                        </span>
+                      </>
+                    ) : null
+                  }
+                />
+              )}
               <Detail
                 label="PropertyGuru"
                 value={
@@ -287,10 +311,10 @@ export function MediaListingView({ listingId, backHref }: { listingId: string; b
           </section>
 
           <div id="sold-details" className="scroll-mt-4">
-            <SoldDetailsForm listing={listing} onSaved={setListing} />
+            {isAdmin ? <SoldDetailsForm listing={listing} onSaved={setListing} /> : <SoldInfo listing={listing} />}
           </div>
 
-          {SHOW_ORIGINALS && (
+          {SHOW_ORIGINALS && isAdmin && (
           <section id="originals" className="scroll-mt-4 space-y-3 rounded-xl border border-neutral-200 bg-white p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-neutral-900">Originals</h2>

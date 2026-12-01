@@ -32,7 +32,14 @@ const LISTED_OPTIONS = [
   { value: "rent", label: "Rent" },
 ];
 
-export function MediaLibraryGrid({ detailBase }: { detailBase: string }) {
+export function MediaLibraryGrid({
+  detailBase,
+  view = "admin",
+}: {
+  detailBase: string;
+  /** "marketing" asks the API for the Marketing version (even for admins). */
+  view?: "admin" | "marketing";
+}) {
   const [status, setStatus] = useState("all");
   const [flatType, setFlatType] = useState("");
   const [listedAs, setListedAs] = useState("");
@@ -49,6 +56,7 @@ export function MediaLibraryGrid({ detailBase }: { detailBase: string }) {
 
   useEffect(() => {
     const params = new URLSearchParams({ status });
+    if (view === "marketing") params.set("view", "marketing");
     if (flatType) params.set("flat_type", flatType);
     if (listedAs) params.set("listed_as", listedAs);
     if (q) params.set("q", q);
@@ -67,7 +75,7 @@ export function MediaLibraryGrid({ detailBase }: { detailBase: string }) {
         setError(e instanceof Error ? e.message : "Could not load the library");
       });
     return () => controller.abort();
-  }, [status, flatType, listedAs, q]);
+  }, [status, flatType, listedAs, q, view]);
 
   return (
     <div className="space-y-5">
