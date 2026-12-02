@@ -56,6 +56,8 @@ interface Navbar1Props {
       text: string;
       url: string;
       icon?: ReactNode;
+      /** Extra classes for the button, e.g. a darker background for text contrast. */
+      className?: string;
     };
   };
   className?: string;
