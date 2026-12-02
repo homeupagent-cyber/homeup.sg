@@ -4,6 +4,7 @@ import { PLAYBOOK_TOPICS } from "@/lib/data/playbook";
 import { getAllListingSlugsServer } from "@/lib/listings/server-queries";
 import { getPlaybookArticleSitemapEntries } from "@/lib/playbook/sitemap-entries";
 import { getWatchPageSitemapEntries } from "@/lib/playbook/server-queries";
+import { CONDO_RECORD_DATA, CONDO_RECORD_PRICES_PATH } from "@/lib/data/condo-record-prices";
 import { HDB_RECORD_DATA, HDB_RECORD_PRICES_PATH } from "@/lib/data/hdb-record-prices";
 import { SITE_URL } from "@/lib/seo/constants";
 
@@ -28,6 +29,12 @@ function coreSitemapEntries(now: Date): MetadataRoute.Sitemap {
       url: `${SITE_URL}${HDB_RECORD_PRICES_PATH}`,
       lastModified: new Date(HDB_RECORD_DATA.asOf),
       changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}${CONDO_RECORD_PRICES_PATH}`,
+      lastModified: new Date(CONDO_RECORD_DATA.asOf),
+      changeFrequency: "weekly",
       priority: 0.8,
     },
     { url: `${SITE_URL}/buy`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },

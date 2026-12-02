@@ -3,7 +3,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AboutContent } from "@/components/sections/AboutContent";
 import { CtaBanner } from "@/components/sections/CtaBanner";
-import { HdbRecordsLink } from "@/components/sections/HdbRecordsLink";
+import { CondoRecordsLink, HdbRecordsLink } from "@/components/sections/RecordPricesLinks";
 import { SITE_VISION } from "@/lib/seo/constants";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { aboutPageSchema, breadcrumbSchema, organizationSchema } from "@/lib/seo/schema";
@@ -43,7 +43,12 @@ export default async function AboutPage() {
         <AboutContent
           listingCount={stats.total}
           listingsAsOfDate={asOfDate}
-          trackRecordExtra={<HdbRecordsLink />}
+          trackRecordExtra={
+            <>
+              <HdbRecordsLink />
+              <CondoRecordsLink />
+            </>
+          }
         />
         <CtaBanner />
       </main>

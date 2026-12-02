@@ -11,7 +11,7 @@ import { SocialPanel } from "@/components/sections/SocialPanel";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { GoogleReviews } from "@/components/sections/GoogleReviews";
 import { Testimonials } from "@/components/sections/Testimonials";
-import { HdbRecordsLink } from "@/components/sections/HdbRecordsLink";
+import { RecordPricesLinks } from "@/components/sections/RecordPricesLinks";
 import { WhyCheaperTeaser } from "@/components/sections/WhyCheaperTeaser";
 import PricingSection4 from "@/components/ui/pricing-section-4";
 import { HOMEPAGE_FAQ, faqItemsForSchema } from "@/lib/data/faqs";
@@ -76,7 +76,7 @@ export default async function Home() {
         />
         <WhyCheaperTeaser listingCount={stats.total} showSameService />
         <GoogleReviews />
-        <Testimonials headerFootnote={<HdbRecordsLink />} />
+        <Testimonials headerFootnote={<RecordPricesLinks />} />
         <PricingSection4 showSlider={false} showSameService={false} />
         <PropertyListings listingCount={stats.total} initialListings={previewListings} />
         <BuyCta />

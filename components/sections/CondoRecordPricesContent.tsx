@@ -1,0 +1,215 @@
+import {
+  HighlightCard,
+  HighlightGrid,
+  METHOD_LINK,
+  RecordCardGrid,
+  RecordFaqList,
+  RecordMethodology,
+  RecordPricesHero,
+  RecordSection,
+  RecordTable,
+  TD,
+  TD_NUM,
+  TD_OURS,
+  TH_ROW,
+  TR,
+} from "@/components/sections/record-prices/RecordPricesLayout";
+import {
+  CONDO_ASOF_DISPLAY,
+  CONDO_RECORD_CARDS,
+  CONDO_RECORD_COUNTS,
+  CONDO_RECORD_DATA,
+  CONDO_RECORD_FAQS,
+  CONDO_RECORDS,
+  CONDO_SALES_YEAR,
+  HIGHEST_PSF_RECORD,
+  MOST_BEATEN_RECORD,
+  REGISTER_MONTHS,
+  REGISTER_YEARS,
+  condoPreviousBest,
+  condoSalesCompared,
+  condoTableStatus,
+  othersUnitsPhrase,
+  psfText,
+  sqft,
+} from "@/lib/data/condo-record-prices";
+import { HDB_RECORD_PRICES_PATH } from "@/lib/data/hdb-record-prices";
+import { formatMoney, formatMonth, formatNumber, numberInWords } from "@/lib/data/record-prices-shared";
+
+/**
+ * Server component by design. Every record card, the summary table and every FAQ answer must be
+ * in the server-rendered HTML (many AI crawlers do not run JavaScript). The only client piece is
+ * RecordFilters, which shows or hides cards that are already here.
+ *
+ * Same layout pieces as the HDB record prices page (components/sections/record-prices/).
+ */
+
+const TABLE_COLUMNS = [
+  { label: "Project" },
+  { label: "Street" },
+  { label: "Size (sqft)", numeric: true },
+  { label: "HomeUP sale", numeric: true },
+  { label: "$ psf", numeric: true },
+  { label: "Sold" },
+  { label: "Previous best", numeric: true },
+  { label: "When" },
+  { label: "Sales compared", numeric: true },
+  { label: "Status" },
+];
+
+export function CondoRecordPricesContent() {
+  const { total, standing, overtaken, ties } = CONDO_RECORD_COUNTS;
+  const asOf = <time dateTime={CONDO_RECORD_DATA.asOf}>{CONDO_ASOF_DISPLAY}</time>;
+  const ura = CONDO_RECORD_DATA.sources.ura;
+
+  return (
+    <>
+      {/* 1. Hero */}
+      <RecordPricesHero
+        eyebrow={<>Verified against URA&apos;s public transaction register · Updated {asOf}</>}
+        title={
+          <>
+            <span className="text-amber-700">{total}</span> of our {CONDO_SALES_YEAR} condo sales were
+            a record price for their size when we sold them.
+          </>
+        }
+        sub={
+          <>
+            Each one matched or beat the highest price on URA&apos;s transaction register for a unit
+            of that exact size in the same project, across new sale, sub sale and resale.{" "}
+            {numberInWords(standing)} of them still hold the top spot today.
+          </>
+        }
+        stats={[
+          { value: total, label: "Record prices when sold", sub: "highest for the unit size" },
+          { value: standing, label: "Still the record today", sub: "no higher sale since" },
+          { value: `${REGISTER_YEARS} yrs`, label: "Checked against", sub: "URA's full public register" },
+        ]}
+        crossLink={{ href: HDB_RECORD_PRICES_PATH, label: "HDB record prices" }}
+      />
+
+      {/* 2. The record breakers */}
+      <RecordSection
+        id="h-records"
+        tone="muted"
+        title="The record breakers"
+        aside="Still standing first, then by how many other sales each one beat"
+        intro={
+          <>
+            When HomeUP sold each of these, it matched or beat every transaction URA had on file for
+            that unit size in that project. The ones that have since been overtaken say by whom and
+            when.
+          </>
+        }
+      >
+        <RecordCardGrid cards={CONDO_RECORD_CARDS} counts={{ all: total, standing, overtaken }} />
+      </RecordSection>
+
+      {/* 3. Summary table */}
+      <RecordSection
+        id="h-table"
+        tone="white"
+        title={`All ${total} records at a glance`}
+        aside={<>As of {asOf}</>}
+        intro={
+          <>
+            Prices are as transacted. &quot;Previous best&quot; is the highest other transaction for
+            the same unit size in the same project on URA&apos;s register.
+          </>
+        }
+      >
+        <RecordTable
+          caption={`Condo record prices set by HomeUP in ${CONDO_SALES_YEAR}`}
+          columns={TABLE_COLUMNS}
+          minWidth="min-w-[880px]"
+        >
+          {CONDO_RECORDS.map((r) => {
+            const prev = condoPreviousBest(r);
+            return (
+              <tr key={r.id} className={TR}>
+                <th scope="row" className={TH_ROW}>
+                  {r.project}
+                </th>
+                <td className={TD}>{r.street}</td>
+                <td className={TD_NUM}>{formatNumber(r.sizeSqft)}</td>
+                <td className={TD_OURS}>{formatMoney(r.price)}</td>
+                <td className={TD_NUM}>{formatMoney(r.psf)}</td>
+                <td className={`whitespace-nowrap ${TD}`}>
+                  <time dateTime={r.saleMonth}>{formatMonth(r.saleMonth)}</time>
+                </td>
+                <td className={TD_NUM}>{prev.price}</td>
+                <td className={TD}>{prev.when}</td>
+                <td className={TD_NUM}>{condoSalesCompared(r)}</td>
+                <td className={TD}>{condoTableStatus(r)}</td>
+              </tr>
+            );
+          })}
+        </RecordTable>
+      </RecordSection>
+
+      {/* 4. Also worth bragging about */}
+      <RecordSection id="h-notable" tone="muted" title="Also worth bragging about">
+        <HighlightGrid>
+          {HIGHEST_PSF_RECORD && (
+            <HighlightCard kicker="Highest $psf record" value={psfText(HIGHEST_PSF_RECORD.psf)}>
+              <strong className="font-semibold text-neutral-900">{HIGHEST_PSF_RECORD.project}</strong>,{" "}
+              {sqft(HIGHEST_PSF_RECORD)}, sold for {formatMoney(HIGHEST_PSF_RECORD.price)}: the highest
+              price on URA&apos;s record for a unit this size in the project.
+            </HighlightCard>
+          )}
+          {MOST_BEATEN_RECORD && (
+            <HighlightCard kicker="Most sales beaten" value={`${MOST_BEATEN_RECORD.comparablesTotal} sales`}>
+              <strong className="font-semibold text-neutral-900">{MOST_BEATEN_RECORD.project}</strong>,{" "}
+              {sqft(MOST_BEATEN_RECORD)}. HomeUP sold it for more than {othersUnitsPhrase(MOST_BEATEN_RECORD)}{" "}
+              on URA&apos;s record
+              {MOST_BEATEN_RECORD.comparablesSinceMonth &&
+                ` since ${formatMonth(MOST_BEATEN_RECORD.comparablesSinceMonth)}`}
+              .
+            </HighlightCard>
+          )}
+        </HighlightGrid>
+      </RecordSection>
+
+      {/* 5. FAQ */}
+      <RecordSection id="h-faq" tone="white" title="Questions sellers ask" narrow>
+        <RecordFaqList faqs={CONDO_RECORD_FAQS} />
+      </RecordSection>
+
+      {/* 6. Methodology */}
+      <RecordMethodology>
+        <li>Source 1: HomeUP&apos;s own {CONDO_SALES_YEAR} closings tracker.</li>
+        <li>
+          Source 2:{" "}
+          <a href={ura.url} target="_blank" rel="noopener noreferrer" className={METHOD_LINK}>
+            URA&apos;s public Private Residential Property Transactions e-service
+          </a>
+          , pulled project by project. It covers caveats lodged and options issued in the last{" "}
+          {REGISTER_MONTHS} months, so older sales are not part of these comparisons.
+        </li>
+        <li>
+          &quot;Same size&quot; means the same strata area as URA records it (URA lists area in sqm;
+          sqft figures here use URA&apos;s conversion).
+        </li>
+        <li>
+          A record means our transacted price and $psf were the highest on URA&apos;s register for
+          that size in that project at the time of our sale, across new sale, sub sale and resale.
+          &quot;Still standing&quot; means no later sale has gone higher as of the date below.
+          &quot;Since overtaken&quot; means a later sale has, and the card names it.
+        </li>
+        <li>
+          Where our figure exactly matches another transaction&apos;s, we call it a tie rather than a
+          record.{ties > 0 && ` That's the case for ${ties} of the ${standing} still standing.`}
+        </li>
+        <li>
+          &quot;Sold&quot; is the sale date as URA records it: the date the option was exercised for
+          resales, or the option date for new sales.
+        </li>
+        <li>
+          Only sales already in URA&apos;s register are included. Our most recent sales will be added
+          once their caveats are lodged.
+        </li>
+        <li>Prices are as transacted.</li>
+      </RecordMethodology>
+    </>
+  );
+}
