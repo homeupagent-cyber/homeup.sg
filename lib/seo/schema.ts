@@ -5,8 +5,16 @@ import type { PlaybookVideo } from "@/lib/data/playbook";
 import type { Listing } from "@/lib/listings/types";
 import { INDEPENDENT_RANKING, TRACK_RECORD_META } from "@/lib/data/track-record";
 import {
+  CONDO_RECORD_DATA,
+  CONDO_RECORD_FAQS,
+  CONDO_RECORD_PRICES_PATH,
+  CONDO_RECORDS,
+  CONDO_SALES_YEAR,
+  condoItemDescription,
+  condoItemName,
+} from "@/lib/data/condo-record-prices";
+import {
   HDB_DATA_START_YEAR,
-  HDB_RECORD_COUNTS,
   HDB_RECORD_DATA,
   HDB_RECORD_FAQS,
   HDB_RECORD_PRICES_PATH,
@@ -734,28 +742,29 @@ export function trackRecordSchema() {
   };
 }
 
-/**
- * /sell/hdb-record-prices: one @graph built entirely from lib/data/hdb-record-prices.json.
- * The HomeUP node reuses the site's organisation @id (output in full on / and /about) and
- * deliberately has no parentOrganization, licence or agent details.
- */
-export function hdbRecordPricesSchema() {
-  const pageUrl = `${SITE_URL}${HDB_RECORD_PRICES_PATH}`;
-  const { total } = HDB_RECORD_COUNTS;
-
-  const itemDescription = (r: HdbRecord) => {
-    const ct = captionType(r);
-    const base = `${r.flatType} at ${r.displayName}, sold by HomeUP for ${formatMoney(r.price)} (OTP ${formatMonth(r.otpMonth)}).`;
-    if (r.status === "tie") return `${base} Ties the highest ${ct} price in the block.`;
-    if (r.status === "overtaken" && r.overtakenBy) {
-      return `${base} Record at time of sale, overtaken ${formatMonth(r.overtakenBy.month)}.`;
-    }
-    const prev = r.nextBest
-      ? `; previous best ${formatMoney(r.nextBest.price)} (${formatMonth(r.nextBest.month)})`
-      : "";
-    return `${base} Highest ${ct} resale price in the block on HDB's record since ${r.comparablesSinceYear}${prev}.`;
+interface RecordPricesSchemaInput {
+  path: string;
+  breadcrumbName: string;
+  dataset: {
+    name: string;
+    description: string;
+    dateModified: string;
+    temporalCoverage?: string;
+    isBasedOn: string;
+    variableMeasured: string[];
   };
+  list: { name: string; items: { name: string; description: string }[] };
+  faqs: { q: string; a: string }[];
+}
 
+/**
+ * Shared by the HDB and condo record-price pages: one @graph with RealEstateAgent, Dataset,
+ * ItemList, FAQPage and BreadcrumbList, all built from the page's JSON. The HomeUP node reuses
+ * the site's organisation @id (output in full on / and /about) and deliberately has no
+ * parentOrganization, licence or agent details.
+ */
+function recordPricesSchema({ path, breadcrumbName, dataset, list, faqs }: RecordPricesSchemaInput) {
+  const pageUrl = `${SITE_URL}${path}`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -769,32 +778,32 @@ export function hdbRecordPricesSchema() {
       {
         "@type": "Dataset",
         "@id": `${pageUrl}#dataset`,
-        name: `HomeUP HDB block record resale prices, ${SALES_YEAR}`,
-        description: `HDB flats sold by HomeUP in ${SALES_YEAR} that matched or beat the highest resale price for their flat type in their block, checked against HDB resale data from ${HDB_DATA_START_YEAR}.`,
+        name: dataset.name,
+        description: dataset.description,
         url: pageUrl,
         creator: { "@id": ORG_ID },
-        dateModified: HDB_RECORD_DATA.asOf,
-        temporalCoverage: `${HDB_DATA_START_YEAR}-01/${HDB_RECORD_DATA.dataThroughMonth}`,
+        dateModified: dataset.dateModified,
+        ...(dataset.temporalCoverage ? { temporalCoverage: dataset.temporalCoverage } : {}),
         spatialCoverage: "Singapore",
-        isBasedOn: HDB_RECORD_DATA.sources.hdb.url,
-        variableMeasured: ["Resale price", "Flat type", "Block", "Storey range"],
+        isBasedOn: dataset.isBasedOn,
+        variableMeasured: dataset.variableMeasured,
       },
       {
         "@type": "ItemList",
         "@id": `${pageUrl}#records`,
-        name: `HDB block record prices set by HomeUP in ${SALES_YEAR}`,
-        numberOfItems: total,
-        itemListElement: HDB_RECORDS.map((r, i) => ({
+        name: list.name,
+        numberOfItems: list.items.length,
+        itemListElement: list.items.map((item, i) => ({
           "@type": "ListItem",
           position: i + 1,
-          name: `${r.displayName}, ${r.flatType}: ${formatMoney(r.price)}`,
-          description: itemDescription(r),
+          name: item.name,
+          description: item.description,
         })),
       },
       {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
-        mainEntity: HDB_RECORD_FAQS.map((f) => ({
+        mainEntity: faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -805,9 +814,66 @@ export function hdbRecordPricesSchema() {
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
           { "@type": "ListItem", position: 2, name: "Sell", item: `${SITE_URL}/sell` },
-          { "@type": "ListItem", position: 3, name: "HDB record prices", item: pageUrl },
+          { "@type": "ListItem", position: 3, name: breadcrumbName, item: pageUrl },
         ],
       },
     ],
   };
+}
+
+/** /sell/hdb-record-prices, built entirely from lib/data/hdb-record-prices.json. */
+export function hdbRecordPricesSchema() {
+  const itemDescription = (r: HdbRecord) => {
+    const ct = captionType(r);
+    const base = `${r.flatType} at ${r.displayName}, sold by HomeUP for ${formatMoney(r.price)} (OTP ${formatMonth(r.otpMonth)}).`;
+    if (r.status === "tie") return `${base} Ties the highest ${ct} price in the block.`;
+    if (r.status === "overtaken" && r.overtakenBy) {
+      return `${base} Record at time of sale, overtaken ${formatMonth(r.overtakenBy.month)}.`;
+    }
+    const prev = r.nextBest
+      ? `; previous best ${formatMoney(r.nextBest.price)} (${formatMonth(r.nextBest.month)})`
+      : "";
+    return `${base} Highest ${ct} resale price in the block on HDB's record since ${r.comparablesSinceYear}${prev}.`;
+  };
+
+  return recordPricesSchema({
+    path: HDB_RECORD_PRICES_PATH,
+    breadcrumbName: "HDB record prices",
+    dataset: {
+      name: `HomeUP HDB block record resale prices, ${SALES_YEAR}`,
+      description: `HDB flats sold by HomeUP in ${SALES_YEAR} that matched or beat the highest resale price for their flat type in their block, checked against HDB resale data from ${HDB_DATA_START_YEAR}.`,
+      dateModified: HDB_RECORD_DATA.asOf,
+      temporalCoverage: `${HDB_DATA_START_YEAR}-01/${HDB_RECORD_DATA.dataThroughMonth}`,
+      isBasedOn: HDB_RECORD_DATA.sources.hdb.url,
+      variableMeasured: ["Resale price", "Flat type", "Block", "Storey range"],
+    },
+    list: {
+      name: `HDB block record prices set by HomeUP in ${SALES_YEAR}`,
+      items: HDB_RECORDS.map((r) => ({
+        name: `${r.displayName}, ${r.flatType}: ${formatMoney(r.price)}`,
+        description: itemDescription(r),
+      })),
+    },
+    faqs: HDB_RECORD_FAQS,
+  });
+}
+
+/** /sell/condo-record-prices, built entirely from lib/data/condo-record-prices.json. */
+export function condoRecordPricesSchema() {
+  return recordPricesSchema({
+    path: CONDO_RECORD_PRICES_PATH,
+    breadcrumbName: "Condo record prices",
+    dataset: {
+      name: `HomeUP condo record prices, ${CONDO_SALES_YEAR}`,
+      description: `Condo units sold by HomeUP in ${CONDO_SALES_YEAR} that matched or beat the highest price on URA's transaction register for their exact size in their project.`,
+      dateModified: CONDO_RECORD_DATA.asOf,
+      isBasedOn: CONDO_RECORD_DATA.sources.ura.url,
+      variableMeasured: ["Transacted price", "Unit price ($ psf)", "Strata area", "Sale date"],
+    },
+    list: {
+      name: `Condo record prices set by HomeUP in ${CONDO_SALES_YEAR}`,
+      items: CONDO_RECORDS.map((r) => ({ name: condoItemName(r), description: condoItemDescription(r) })),
+    },
+    faqs: CONDO_RECORD_FAQS,
+  });
 }

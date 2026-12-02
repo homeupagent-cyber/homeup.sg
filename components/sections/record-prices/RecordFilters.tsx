@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 
 type Filter = "all" | "standing" | "overtaken";
 
-interface HdbRecordFiltersProps {
+interface RecordFiltersProps {
   counts: Record<Filter, number>;
   /** The record cards, already rendered on the server. This component never adds or removes them. */
   children: ReactNode;
@@ -17,11 +17,11 @@ const OPTIONS: { value: Filter; label: string }[] = [
 ];
 
 /**
- * Filter buttons for the record cards. They only set a data attribute on the grid; CSS on each
+ * Filter buttons for the record cards on both record-price pages. They only set a data attribute on the grid; CSS on each
  * card hides it when it does not match. With JavaScript off the attribute stays "all", so every
  * card in the server-rendered HTML stays visible.
  */
-export function HdbRecordFilters({ counts, children }: HdbRecordFiltersProps) {
+export function RecordFilters({ counts, children }: RecordFiltersProps) {
   const [filter, setFilter] = useState<Filter>("all");
 
   return (

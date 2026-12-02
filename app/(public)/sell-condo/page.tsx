@@ -1,6 +1,7 @@
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { LandingPageJsonLd } from "@/components/seo/LandingPageJsonLd";
+import { CondoRecordsLink } from "@/components/sections/RecordPricesLinks";
 import { SellLandingContent } from "@/components/sections/SellLandingContent";
 import { SELL_FAQ_CONDO } from "@/lib/data/faqs";
 import { SELL_PAGE_CONDO } from "@/lib/data/sell-pages";
@@ -46,7 +47,7 @@ export default function SellCondoPage() {
       />
       <Navbar />
       <main>
-        <SellLandingContent config={config} />
+        <SellLandingContent config={config} feeFootnote={<CondoRecordsLink />} />
       </main>
       <Footer />
     </>
