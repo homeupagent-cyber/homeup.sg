@@ -37,9 +37,19 @@ export function resolveThumbnail(thumbnail?: string, videoUrl?: string): string 
 
 /** Map mirrored Supabase storage URLs to same-origin paths (see next.config rewrites). */
 export function toProxiedVideoThumbnailUrl(url: string): string {
-  const match = url.match(/\/playbook\/video-thumbnails\/([^/?#]+)$/i);
-  if (match?.[1]) return `/playbook/thumbs/${match[1]}`;
+  const match = url.match(/\/playbook\/video-thumbnails\/([^/?#]+)(\?[^#]*)?$/i);
+  if (match?.[1]) return `/playbook/thumbs/${match[1]}${match[2] ?? ""}`;
   return url;
+}
+
+/** Storage file name for a TikTok cover copied into listing-images/playbook/video-thumbnails. */
+export function tiktokCoverFileName(tiktokId: string): string {
+  return `tiktok-${tiktokId}.jpg`;
+}
+
+/** Same-origin path to our stored copy of a TikTok cover (see next.config rewrites). */
+export function storedTikTokCoverPath(tiktokId: string): string {
+  return `/playbook/thumbs/${tiktokCoverFileName(tiktokId)}`;
 }
 
 function normalizeThumbnailCandidate(url: string): string {
@@ -52,6 +62,15 @@ export function resolveVideoThumbnailCandidatesForDisplay(
   videoUrl?: string,
 ): string[] {
   const expanded: string[] = [];
+
+  // TikTok cover links are signed and expire, and TikTok's oEmbed no longer returns
+  // a cover at all. Covers are copied once into our own storage as tiktok-<id>.jpg,
+  // so try that copy first unless the stored thumbnail already points at one.
+  const ttId = tiktokVideoId(videoUrl);
+  if (ttId && !/\/playbook\/video-thumbnails\//i.test(thumbnail ?? "")) {
+    expanded.push(storedTikTokCoverPath(ttId));
+  }
+
   for (const url of resolveVideoThumbnailCandidates(thumbnail, videoUrl)) {
     if (/\/playbook\/video-thumbnails\//i.test(url)) {
       expanded.push(toProxiedVideoThumbnailUrl(url));
