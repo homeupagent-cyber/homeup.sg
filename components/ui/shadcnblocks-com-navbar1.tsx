@@ -56,8 +56,6 @@ interface Navbar1Props {
       text: string;
       url: string;
       icon?: ReactNode;
-      /** Extra classes for the button, e.g. a darker background for text contrast. */
-      className?: string;
     };
   };
   className?: string;
@@ -165,7 +163,7 @@ const Navbar1 = ({
                   </Button>
                 )}
                 {showSignup && auth?.signup && (
-                  <Button asChild size="sm" className={auth.signup.className}>
+                  <Button asChild size="sm">
                     <NavLink href={auth.signup.url} external={auth.signup.url.startsWith("http")} className="gap-2">
                       {auth.signup.icon}
                       {auth.signup.text}
@@ -231,7 +229,7 @@ const Navbar1 = ({
                         </Button>
                       )}
                       {showSignup && auth?.signup && (
-                        <Button asChild className={auth.signup.className}>
+                        <Button asChild>
                           <NavLink
                             href={auth.signup.url}
                             external={auth.signup.url.startsWith("http")}
@@ -286,7 +284,7 @@ function renderMenuItem(item: MenuItem) {
             <DropdownMenuItem asChild className="cursor-pointer p-0 focus:bg-transparent">
               <NavLink
                 href={item.url}
-                className="flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-3 text-sm font-semibold text-white no-underline outline-none transition-colors hover:bg-primary-700"
+                className="flex w-full items-center justify-center rounded-lg bg-primary-700 px-4 py-3 text-sm font-semibold text-white no-underline outline-none transition-colors hover:bg-primary-800"
               >
                 View all {item.title}
               </NavLink>
@@ -332,7 +330,7 @@ function renderMobileMenuItem(item: MenuItem) {
           ))}
           <NavLink
             href={item.url}
-            className="mt-3 flex w-full items-center justify-center rounded-lg bg-primary-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+            className="mt-3 flex w-full items-center justify-center rounded-lg bg-primary-700 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-800"
           >
             View all {item.title}
           </NavLink>

@@ -101,7 +101,7 @@ export function ListingsFilterBar({
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-all duration-200",
             primaryCount > 0
-              ? "border-primary-600 bg-primary-600 text-white shadow-sm"
+              ? "border-primary-700 bg-primary-700 text-white shadow-sm"
               : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50",
           )}
         >

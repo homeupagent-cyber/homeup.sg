@@ -86,7 +86,7 @@ export function PlaybookArticleGrid() {
             className={cn(
               "shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all",
               activeTopic === "all"
-                ? "border-primary-600 bg-primary-600 text-white shadow-sm"
+                ? "border-primary-700 bg-primary-700 text-white shadow-sm"
                 : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50",
             )}
           >
@@ -100,7 +100,7 @@ export function PlaybookArticleGrid() {
               className={cn(
                 "shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all",
                 activeTopic === topic
-                  ? "border-primary-600 bg-primary-600 text-white shadow-sm"
+                  ? "border-primary-700 bg-primary-700 text-white shadow-sm"
                   : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50",
               )}
             >

@@ -120,7 +120,7 @@ export function AgentProfileVideos({
                       className={cn(
                         "shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all",
                         activeCategory === "all"
-                          ? "border-primary-500 bg-primary-500 text-white shadow-sm"
+                          ? "border-primary-700 bg-primary-700 text-white shadow-sm"
                           : "border-neutral-700 bg-neutral-800 text-neutral-300 hover:border-neutral-600 hover:bg-neutral-700",
                       )}
                     >
@@ -143,7 +143,7 @@ export function AgentProfileVideos({
                         className={cn(
                           "shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all",
                           activeCategory === cat.value
-                            ? "border-primary-500 bg-primary-500 text-white shadow-sm"
+                            ? "border-primary-700 bg-primary-700 text-white shadow-sm"
                             : "border-neutral-700 bg-neutral-800 text-neutral-300 hover:border-neutral-600 hover:bg-neutral-700",
                         )}
                       >

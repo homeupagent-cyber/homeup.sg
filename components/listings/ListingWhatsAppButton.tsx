@@ -18,7 +18,7 @@ export function ListingWhatsAppButton({
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => trackButtonClick("WhatsApp Us - Listing Detail")}
-      className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+      className="inline-flex items-center gap-2 rounded-xl bg-primary-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-800"
     >
       <MessageCircle className="h-4 w-4" />
       {label}
