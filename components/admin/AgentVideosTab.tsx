@@ -291,8 +291,9 @@ function CoverPicker({
             />
           </label>
           <p className="mt-1.5 text-xs text-neutral-500">
-            TikTok no longer shares covers with other websites. Save the cover or a still from the
-            video (portrait, JPG or PNG, up to 5 MB) and upload it here.
+            {platform === "youtube"
+              ? "Only needed to replace YouTube's own cover. JPG or PNG, up to 5 MB."
+              : "TikTok no longer shares covers with other websites. Save the cover or a still from the video (portrait, JPG or PNG, up to 5 MB) and upload it here."}
           </p>
           {uploadError && <p className="mt-1 text-xs text-red-600">{uploadError}</p>}
         </div>
@@ -344,6 +345,7 @@ export function AgentVideosTab() {
     thumbnail: "",
     originalThumbnail: "",
     slug: "",
+    originalSlug: "",
     featuredInDisplayA: false,
     featuredInDisplayB: false,
     category: "others" as AgentVideoCategory,
@@ -478,6 +480,7 @@ export function AgentVideosTab() {
       thumbnail: video.thumbnail ?? "",
       originalThumbnail: video.thumbnail ?? "",
       slug: video.slug ?? "",
+      originalSlug: video.slug ?? "",
       featuredInDisplayA: video.featured_in_display_a,
       featuredInDisplayB: video.featured_in_display_b,
       category: (video.category as AgentVideoCategory) ?? "others",
@@ -523,7 +526,10 @@ export function AgentVideosTab() {
           ...(editForm.thumbnail !== editForm.originalThumbnail
             ? { thumbnail: editForm.thumbnail }
             : {}),
-          slug: editForm.slug.trim(),
+          // Older videos have no custom link; only send it when it was changed.
+          ...(editForm.slug.trim() !== editForm.originalSlug.trim()
+            ? { slug: editForm.slug.trim() }
+            : {}),
           featuredInDisplayA: editForm.featuredInDisplayA,
           featuredInDisplayB: editForm.featuredInDisplayB,
           category: editForm.category,
@@ -1026,6 +1032,11 @@ export function AgentVideosTab() {
                         }
                         disabled={saving}
                       />
+                      {error && (
+                        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                          {error}
+                        </p>
+                      )}
                       <div className="flex flex-wrap gap-2">
                         <Button type="button" size="sm" disabled={saving} onClick={() => saveEdit(video.id)}>
                           Save changes
