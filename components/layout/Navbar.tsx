@@ -103,6 +103,9 @@ export function Navbar() {
             text: "WhatsApp Us",
             url: WHATSAPP,
             icon: <WhatsAppIcon className="h-4 w-4 shrink-0" />,
+            // One shade darker than the brand green so the white text meets
+            // WCAG AA contrast (5.5:1 instead of 3.7:1).
+            className: "bg-primary-700 hover:bg-primary-800",
           },
         }}
         className="py-3"

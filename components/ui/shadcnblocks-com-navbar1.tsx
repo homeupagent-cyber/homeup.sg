@@ -163,7 +163,7 @@ const Navbar1 = ({
                   </Button>
                 )}
                 {showSignup && auth?.signup && (
-                  <Button asChild size="sm">
+                  <Button asChild size="sm" className={auth.signup.className}>
                     <NavLink href={auth.signup.url} external={auth.signup.url.startsWith("http")} className="gap-2">
                       {auth.signup.icon}
                       {auth.signup.text}
@@ -229,7 +229,7 @@ const Navbar1 = ({
                         </Button>
                       )}
                       {showSignup && auth?.signup && (
-                        <Button asChild>
+                        <Button asChild className={auth.signup.className}>
                           <NavLink
                             href={auth.signup.url}
                             external={auth.signup.url.startsWith("http")}
