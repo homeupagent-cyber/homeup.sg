@@ -25,6 +25,7 @@ const footerSections: FooterSection[] = [
       { title: "Sell HDB", href: "/sell-hdb" },
       { title: "Sell condo", href: "/sell-condo" },
       { title: "Sell landed", href: "/sell-landed" },
+      { title: "HDB record prices", href: "/sell/hdb-record-prices" },
     ],
   },
   {

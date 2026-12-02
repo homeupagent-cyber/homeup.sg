@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Star } from "lucide-react";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { TestimonialsColumn } from "@/components/ui/testimonials-columns-1";
@@ -164,7 +164,7 @@ function HorizontalMarquee({ items }: { items: TestimonialColumnItem[] }) {
   );
 }
 
-export function Testimonials() {
+export function Testimonials({ headerFootnote }: { headerFootnote?: ReactNode } = {}) {
   const isMobile = useIsMobileLayout();
   const durations = isMobile ? MOBILE_DURATIONS : DESKTOP_DURATIONS;
 
@@ -191,6 +191,7 @@ export function Testimonials() {
             Homeowners share their experience with HomeUP: transparent pricing,
             professional service, and thousands saved versus percentage commission.
           </p>
+          {headerFootnote && <div className="mt-4">{headerFootnote}</div>}
         </motion.div>
 
         {/* ── Horizontal photo marquee ───────────────────────────────── */}

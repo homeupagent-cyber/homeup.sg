@@ -16,7 +16,7 @@ export default function PlaybookArticleNotFound() {
         </p>
         <Link
           href="/playbook"
-          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
+          className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-800"
         >
           ← Back to Playbook
         </Link>

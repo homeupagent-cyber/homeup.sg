@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { SellPageConfig } from "@/lib/data/sell-pages";
 import type { WhatsAppMessageKey } from "@/lib/whatsapp";
 import {
@@ -64,9 +65,11 @@ const GENERAL_FAQ: SellFaqSectionConfig = {
 interface SellLandingContentProps {
   config: SellPageConfig;
   listingCount?: number;
+  /** Passed to the sub-page hero, shown under the fixed-fee card. */
+  feeFootnote?: ReactNode;
 }
 
-export function SellLandingContent({ config, listingCount }: SellLandingContentProps) {
+export function SellLandingContent({ config, listingCount, feeFootnote }: SellLandingContentProps) {
   const isGeneral = config.filterType === null;
   const faqConfig = config.filterType ? FAQ_BY_TYPE[config.filterType] : GENERAL_FAQ;
   const faqWhatsAppContext: WhatsAppMessageKey = config.filterType
@@ -107,7 +110,7 @@ export function SellLandingContent({ config, listingCount }: SellLandingContentP
   // Sub-sell pages: jump straight into type-specific details
   return (
     <>
-      <SellSubPageHero content={config.hero} filterType={config.filterType!} />
+      <SellSubPageHero content={config.hero} filterType={config.filterType!} feeFootnote={feeFootnote} />
       <SellProcessFlow propertyType={config.filterType!} />
       <ComparisonTable />
       <FAQSection

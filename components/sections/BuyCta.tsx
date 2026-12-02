@@ -27,7 +27,7 @@ export function BuyCta() {
 
                 <Link
                   href="/buy"
-                  className="mt-8 inline-flex w-fit items-center gap-2 rounded-xl bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-700"
+                  className="mt-8 inline-flex w-fit items-center gap-2 rounded-xl bg-primary-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-800"
                 >
                   Explore Buying Services
                   <ArrowRight className="h-4 w-4" />

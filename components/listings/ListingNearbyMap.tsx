@@ -263,7 +263,7 @@ export function ListingNearbyMap({
                           <span
                             className={cn(
                               "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                              active ? "bg-primary-600 text-white" : "bg-blue-50 text-blue-600",
+                              active ? "bg-primary-700 text-white" : "bg-blue-50 text-blue-600",
                             )}
                           >
                             <Icon className="h-4 w-4" />

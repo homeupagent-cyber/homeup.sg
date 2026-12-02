@@ -90,7 +90,7 @@ function PlaybookWhatsAppCTA() {
         href={WA_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-2 rounded-l-2xl bg-primary-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-primary-700 hover:pr-5 lg:flex"
+        className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-2 rounded-l-2xl bg-primary-700 px-4 py-3.5 text-sm font-bold text-white shadow-lg transition-all hover:bg-primary-800 hover:pr-5 lg:flex"
       >
         WhatsApp Us
       </a>
@@ -99,7 +99,7 @@ function PlaybookWhatsAppCTA() {
           href={WA_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-center gap-2.5 bg-primary-600 py-4 text-sm font-bold text-white"
+          className="flex w-full items-center justify-center gap-2.5 bg-primary-700 py-4 text-sm font-bold text-white"
         >
           WhatsApp Us
         </a>

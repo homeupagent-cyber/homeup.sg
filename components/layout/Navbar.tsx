@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, Building2, Home, Info, Sparkles, Trees } from "lucide-react";
+import { Award, BarChart3, Building2, Home, Info, Sparkles, Trees } from "lucide-react";
 import { Navbar1, type MenuItem } from "@/components/ui/shadcnblocks-com-navbar1";
 import { HomeUpLogo } from "@/components/ui/HomeUpLogo";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -32,6 +32,12 @@ export const HOMEUP_NAV_MENU: MenuItem[] = [
         description: "Fixed $9,999 + GST",
         icon: <Trees className="size-5 shrink-0 text-amber-600" />,
         url: "/sell-landed",
+      },
+      {
+        title: "HDB record prices",
+        description: "Verified against HDB resale data",
+        icon: <Award className="size-5 shrink-0 text-amber-600" />,
+        url: "/sell/hdb-record-prices",
       },
     ],
   },

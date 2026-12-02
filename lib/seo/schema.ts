@@ -4,6 +4,19 @@ import type { FaqItem } from "@/lib/data/faqs";
 import type { PlaybookVideo } from "@/lib/data/playbook";
 import type { Listing } from "@/lib/listings/types";
 import { INDEPENDENT_RANKING, TRACK_RECORD_META } from "@/lib/data/track-record";
+import {
+  HDB_DATA_START_YEAR,
+  HDB_RECORD_COUNTS,
+  HDB_RECORD_DATA,
+  HDB_RECORD_FAQS,
+  HDB_RECORD_PRICES_PATH,
+  HDB_RECORDS,
+  SALES_YEAR,
+  captionType,
+  formatMoney,
+  formatMonth,
+  type HdbRecord,
+} from "@/lib/data/hdb-record-prices";
 import { getPublicListingUrl } from "@/lib/listings/utils";
 import {
   externalVideoWatchUrl,
@@ -716,6 +729,84 @@ export function trackRecordSchema() {
           name: "data.gov.sg",
           url: "https://data.gov.sg",
         },
+      },
+    ],
+  };
+}
+
+/**
+ * /sell/hdb-record-prices: one @graph built entirely from lib/data/hdb-record-prices.json.
+ * The HomeUP node reuses the site's organisation @id (output in full on / and /about) and
+ * deliberately has no parentOrganization, licence or agent details.
+ */
+export function hdbRecordPricesSchema() {
+  const pageUrl = `${SITE_URL}${HDB_RECORD_PRICES_PATH}`;
+  const { total } = HDB_RECORD_COUNTS;
+
+  const itemDescription = (r: HdbRecord) => {
+    const ct = captionType(r);
+    const base = `${r.flatType} at ${r.displayName}, sold by HomeUP for ${formatMoney(r.price)} (OTP ${formatMonth(r.otpMonth)}).`;
+    if (r.status === "tie") return `${base} Ties the highest ${ct} price in the block.`;
+    if (r.status === "overtaken" && r.overtakenBy) {
+      return `${base} Record at time of sale, overtaken ${formatMonth(r.overtakenBy.month)}.`;
+    }
+    const prev = r.nextBest
+      ? `; previous best ${formatMoney(r.nextBest.price)} (${formatMonth(r.nextBest.month)})`
+      : "";
+    return `${base} Highest ${ct} resale price in the block on HDB's record since ${r.comparablesSinceYear}${prev}.`;
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "RealEstateAgent",
+        "@id": ORG_ID,
+        name: "HomeUP",
+        url: SITE_URL,
+        description: "Team of fixed-fee property agents in Singapore.",
+      },
+      {
+        "@type": "Dataset",
+        "@id": `${pageUrl}#dataset`,
+        name: `HomeUP HDB block record resale prices, ${SALES_YEAR}`,
+        description: `HDB flats sold by HomeUP in ${SALES_YEAR} that matched or beat the highest resale price for their flat type in their block, checked against HDB resale data from ${HDB_DATA_START_YEAR}.`,
+        url: pageUrl,
+        creator: { "@id": ORG_ID },
+        dateModified: HDB_RECORD_DATA.asOf,
+        temporalCoverage: `${HDB_DATA_START_YEAR}-01/${HDB_RECORD_DATA.dataThroughMonth}`,
+        spatialCoverage: "Singapore",
+        isBasedOn: HDB_RECORD_DATA.sources.hdb.url,
+        variableMeasured: ["Resale price", "Flat type", "Block", "Storey range"],
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${pageUrl}#records`,
+        name: `HDB block record prices set by HomeUP in ${SALES_YEAR}`,
+        numberOfItems: total,
+        itemListElement: HDB_RECORDS.map((r, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: `${r.displayName}, ${r.flatType}: ${formatMoney(r.price)}`,
+          description: itemDescription(r),
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: HDB_RECORD_FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Sell", item: `${SITE_URL}/sell` },
+          { "@type": "ListItem", position: 3, name: "HDB record prices", item: pageUrl },
+        ],
       },
     ],
   };
