@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { AGENTS, getAgentBySlug } from "@/lib/data/agents";
 import { fetchOEmbedThumbnail } from "@/lib/playbook/oembed";
+import { keepRemoteCover } from "@/lib/playbook/cover-storage";
 import { slugify, uniqueSlug } from "@/lib/playbook/slugify";
 import { PLAYBOOK_SHEET_VIDEOS } from "@/lib/data/playbook-sheet-videos";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -93,7 +94,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const resolvedThumbnail = thumbnail || (await fetchOEmbedThumbnail(videoUrl));
+  const resolvedThumbnail = await keepRemoteCover(
+    videoUrl,
+    thumbnail || (await fetchOEmbedThumbnail(videoUrl)),
+  );
 
   const requestedSlug = slugify(String(body.slug ?? "").trim());
   const taken = await takenSlugs(supabase);
@@ -197,7 +201,7 @@ export async function PATCH(request: Request) {
     }
 
     if (body.thumbnail === undefined) {
-      const thumb = await fetchOEmbedThumbnail(newVideoUrl);
+      const thumb = await keepRemoteCover(newVideoUrl, await fetchOEmbedThumbnail(newVideoUrl));
       if (thumb) updates.thumbnail = thumb;
     }
   }
