@@ -126,7 +126,7 @@ function TimelineEntry({ entry }: { entry: PressEntry }) {
             {upcoming ? `Coming ${entry.dateLabel}` : entry.dateLabel}
           </time>
           <Badge tone={upcoming ? "muted" : "brand"}>
-            {upcoming ? "Upcoming" : PRESS_KIND_LABELS[entry.kind]}
+            {upcoming ? "Upcoming" : (entry.label ?? PRESS_KIND_LABELS[entry.kind])}
           </Badge>
           <span className="text-sm text-neutral-500">
             {entry.medium}

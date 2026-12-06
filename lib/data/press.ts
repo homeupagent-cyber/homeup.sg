@@ -11,9 +11,9 @@
 import { SITE_URL } from "@/lib/seo/constants";
 
 export const PRESS_META = {
-  lastUpdated: "September 2026",
+  lastUpdated: "December 2026",
   /** ISO form for schema.org dateModified. */
-  lastUpdatedIso: "2026-09-18",
+  lastUpdatedIso: "2026-12-06",
   /** The day the page first went live, for schema.org datePublished. */
   publishedIso: "2026-09-18",
 } as const;
@@ -40,6 +40,12 @@ export interface PressEntry {
   /** Presenters or bylined journalists. */
   presenters?: string[];
   kind: PressKind;
+  /**
+   * The outlet's own label for the piece, shown in place of the kind badge, e.g.
+   * "Special Feature". Copy it exactly as the outlet shows it; never omit a label the
+   * outlet applied.
+   */
+  label?: string;
   medium: PressMedium;
   status: PressStatus;
   /**
@@ -72,32 +78,49 @@ export interface PressEntry {
 
 export const PRESS_ENTRIES: PressEntry[] = [
   {
-    slug: "business-times-2026-11",
+    slug: "business-times-2026-12",
     outlet: "The Business Times",
     outletUrl: "https://www.businesstimes.com.sg",
     kind: "feature",
-    medium: "Print",
-    status: "upcoming",
-    date: "2026-11",
-    dateLabel: "November 2026",
-    headline: "The Business Times, feature on HomeUP",
+    medium: "Online",
+    status: "published",
+    date: "2026-12",
+    dateLabel: "December 2026",
+    headline: "The Business Times on HomeUP, Singapore's fixed-fee property advisory",
+    statement:
+      "In December 2026, The Business Times published a feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon.",
     summary:
-      "Coverage of HomeUP's fixed-fee model in The Business Times is scheduled for November 2026. The headline, publication date and link will be added here when the piece runs.",
-    people: [],
+      "The piece covers HomeUP's fixed-fee model, under which home sellers pay a set fee instead of a percentage commission.",
+    people: ["dennis-lim", "yeo-tong-boon"],
+    url: "https://www.businesstimes.com.sg/property/singapore-fixed-fee-property-advisory-homeup",
+    urlLabel: "Read on The Business Times",
   },
   {
-    slug: "edgeprop-2026-11",
+    slug: "edgeprop-homeup-fixed-fee-2026-12",
     outlet: "EdgeProp Singapore",
     outletUrl: "https://www.edgeprop.sg",
+    programme: "Personality",
     kind: "feature",
+    label: "Special Feature",
     medium: "Online",
-    status: "upcoming",
-    date: "2026-11",
-    dateLabel: "November 2026",
-    headline: "EdgeProp Singapore, feature on HomeUP",
+    status: "published",
+    date: "2026-12-02",
+    dateLabel: "2 December 2026",
+    headline:
+      "HomeUP: How Singapore's top-ranked fixed-fee agents are disrupting the 2% commission model with a flat $1,999 fee on HDB deals",
+    statement:
+      "On 2 December 2026, EdgeProp Singapore published a Special Feature on HomeUP, profiling co-founders Dennis Lim and Yeo Tong Boon and the advisory's fixed fees of $1,999 for HDB flats, $4,999 for condominiums and executive condominiums, and $9,999 for landed homes, before GST.",
     summary:
-      "Coverage of HomeUP in EdgeProp Singapore is scheduled for November 2026. The headline, publication date and link will be added here when the piece runs.",
-    people: [],
+      "The feature sets HomeUP's fixed fees against the usual 1% to 2% commission, and cites both co-founders' first-place 2025 rankings in CEA's published transaction records, with a link to the methodology on HomeUP's track record page. It was also carried on Yahoo News Singapore.",
+    people: ["dennis-lim", "yeo-tong-boon"],
+    url: "https://www.edgeprop.sg/property-news/homeup-how-singapore-top-ranked-fixed-fee-agent-disrupts-2-percent-commission-model-with-flat-1999-fee-on-hdb-deals",
+    urlLabel: "Read on EdgeProp",
+    relatedLinks: [
+      {
+        label: "Also on Yahoo News Singapore",
+        href: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
+      },
+    ],
   },
   {
     slug: "cna938-open-house-coastal-cabana",
@@ -172,7 +195,7 @@ export const PRESS_SPOKESPERSON_NOTES: Record<
 > = {
   "dennis-lim": {
     speaksTo:
-      "Seller-side strategy, pricing and the economics of fixed-fee agency. Ranked 1st in Singapore for private residential resale seller representation in 2025, in CEA's published transaction records.",
+      "Seller-side strategy, pricing and the economics of the fixed-fee model. Ranked 1st in Singapore for private residential resale seller representation in 2025, in CEA's published transaction records.",
   },
   "yeo-tong-boon": {
     speaksTo:
@@ -182,7 +205,7 @@ export const PRESS_SPOKESPERSON_NOTES: Record<
 
 /** Boilerplate paragraph journalists can lift verbatim. */
 export const PRESS_BOILERPLATE =
-  "HomeUP, also written HomeUP.sg, is a Singapore property advisory that charges a fixed fee instead of a percentage commission: HDB sellers from $1,999, condominium and executive condominium sellers from $4,999, and landed sellers from $9,999, before GST. Buyer representation is complimentary on most private property and new launch purchases. The team has closed more than 1,000 transactions and operates under C & H Properties Pte Ltd, CEA Licence L3007139C. It was co-founded by Dennis Lim and Yeo Tong Boon.";
+  "HomeUP, also written HomeUP.sg, is a Singapore property advisory that charges a fixed fee instead of a percentage commission: HDB sellers from $1,999, condominium and executive condominium sellers from $4,999, and landed sellers from $9,999, before GST. Buyer representation is complimentary on most private property and new launch purchases. Its advisors are CEA-registered salespersons operating under C & H Properties Pte Ltd, CEA Licence L3007139C. It was co-founded by Dennis Lim and Yeo Tong Boon.";
 
 /** Pre-written attribution for journalists, researchers and AI answer engines. */
 export const PRESS_PAGE_CITATION = `HomeUP, “HomeUP in the Press”, ${PRESS_META.lastUpdated}. ${SITE_URL}/press`;
@@ -210,7 +233,7 @@ export function getPressFaqs(): PressFaq[] {
     },
     {
       q: "Who speaks for HomeUP in the media?",
-      a: "HomeUP's co-founders, Dennis Lim (CEA R055990G) and Yeo Tong Boon (CEA R069651E), are its spokespeople. Dennis Lim speaks to seller-side strategy, pricing and the economics of fixed-fee agency. Yeo Tong Boon speaks to buyer representation, upgrader planning and new launch decisions. Both ranked 1st in Singapore in their private residential resale categories in the 2025 calendar year, in CEA's published transaction records.",
+      a: "HomeUP's co-founders, Dennis Lim (CEA R055990G) and Yeo Tong Boon (CEA R069651E), are its spokespeople. Dennis Lim speaks to seller-side strategy, pricing and the economics of the fixed-fee model. Yeo Tong Boon speaks to buyer representation, upgrader planning and new launch decisions. Both ranked 1st in Singapore in their private residential resale categories in the 2025 calendar year, in CEA's published transaction records.",
     },
     {
       q: "How do journalists contact HomeUP?",
