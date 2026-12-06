@@ -78,19 +78,21 @@ export interface PressEntry {
 
 export const PRESS_ENTRIES: PressEntry[] = [
   {
-    slug: "business-times-2026-12",
+    slug: "business-times-homeup-fixed-fees-2026-11-30",
     outlet: "The Business Times",
     outletUrl: "https://www.businesstimes.com.sg",
     kind: "feature",
+    label: "Branded Content",
     medium: "Online",
     status: "published",
-    date: "2026-12",
-    dateLabel: "December 2026",
-    headline: "The Business Times on HomeUP, Singapore's fixed-fee property advisory",
+    date: "2026-11-30",
+    dateLabel: "30 November 2026",
+    headline:
+      "Selling your property in S’pore: Why this advisory built its model on fixed fees, not percentage commissions",
     statement:
-      "In December 2026, The Business Times published a feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon.",
+      "On 30 November 2026, The Business Times published a Branded Content feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon, explaining why it charges sellers a fixed fee from $1,999 before GST instead of a percentage commission.",
     summary:
-      "The piece covers HomeUP's fixed-fee model, under which home sellers pay a set fee instead of a percentage commission.",
+      "The co-founders' case is that selling a home takes much the same work whatever the price, so the fee should not rise with it. The piece also notes that HomeUP sellers host their own viewings, which is part of how the fixed fee works.",
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://www.businesstimes.com.sg/property/singapore-fixed-fee-property-advisory-homeup",
     urlLabel: "Read on The Business Times",
