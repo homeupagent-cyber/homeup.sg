@@ -9,6 +9,7 @@ import {
   getPressFaqs,
   getPressReleases,
   getPublishedPressEntries,
+  getSyndicationSource,
   getUpcomingPressEntries,
   PRESS_ASSETS,
   PRESS_BOILERPLATE,
@@ -97,7 +98,10 @@ function TimelineEntry({ entry }: { entry: PressEntry }) {
     ? entry.presenters?.length
       ? `${entry.programme}, presented by ${joinNames(entry.presenters)}`
       : entry.programme
-    : null;
+    : entry.presenters?.length
+      ? `By ${joinNames(entry.presenters)}`
+      : null;
+  const source = getSyndicationSource(entry);
 
   return (
     <li id={entry.slug} className="relative scroll-mt-28 pb-10 last:pb-0">
@@ -136,6 +140,15 @@ function TimelineEntry({ entry }: { entry: PressEntry }) {
 
         <h3 className="mt-3 text-lg font-semibold text-neutral-900">{entry.headline}</h3>
         {programmeLine && <p className="mt-1 text-sm text-neutral-600">{programmeLine}</p>}
+        {source && (
+          <p className="mt-1 text-sm text-neutral-600">
+            Republished from{" "}
+            <a href={`#${source.slug}`} className={INLINE_LINK}>
+              {source.outlet}
+            </a>
+            {source.label ? `, where it ran as a ${source.label}` : ""}
+          </p>
+        )}
 
         {entry.statement && (
           <p className={`speakable-coverage mt-3 font-medium text-neutral-900 leading-relaxed`}>

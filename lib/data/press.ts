@@ -37,8 +37,14 @@ export interface PressEntry {
   programme?: string;
   /** Homepage of the programme, for the PodcastSeries node. */
   programmeUrl?: string;
-  /** Presenters or bylined journalists. */
+  /** Presenters of a programme, or the journalists bylined on a written piece. */
   presenters?: string[];
+  /**
+   * Slug of the entry this one is a republication of. Set it when an outlet carries
+   * another outlet's piece, so the page and the structured data both say which came
+   * first and no reader takes the two for separate pieces of coverage.
+   */
+  syndicatedFrom?: string;
   kind: PressKind;
   /**
    * The outlet's own label for the piece, shown in place of the kind badge, e.g.
@@ -139,17 +145,45 @@ export const PRESS_ENTRIES: PressEntry[] = [
     urlLabel: "Read on EdgeProp",
     relatedLinks: [
       {
-        label: "Also on Yahoo News Singapore",
+        label: "Republished on Yahoo News Singapore",
         href: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
       },
     ],
     archives: [
       {
-        label: "EdgeProp, Internet Archive, 7 December 2026",
+        label: "Internet Archive, 7 December 2026",
         href: "https://web.archive.org/web/20261207073203/https://www.edgeprop.sg/property-news/homeup-how-singapore-top-ranked-fixed-fee-agent-disrupts-2-percent-commission-model-with-flat-1999-fee-on-hdb-deals",
       },
+    ],
+  },
+  {
+    slug: "yahoo-news-homeup-fixed-fee-2026-12-02",
+    outlet: "Yahoo News Singapore",
+    outletUrl: "https://sg.news.yahoo.com",
+    /**
+     * Yahoo carries EdgeProp's piece under the EdgeProp masthead and applies no label of
+     * its own, so no `label` is set here. The EdgeProp entry keeps the Special Feature
+     * label the publisher applied, and the statement below says where the piece came from.
+     */
+    kind: "feature",
+    medium: "Online",
+    status: "published",
+    date: "2026-12-02",
+    dateLabel: "2 December 2026",
+    syndicatedFrom: "edgeprop-homeup-fixed-fee-2026-12",
+    presenters: ["Lynn Han"],
+    headline:
+      "HomeUP: How Singapore's top-ranked fixed-fee agents are disrupting the 2% commission model with a flat $1,999 fee on HDB deals",
+    statement:
+      "On 2 December 2026, Yahoo News Singapore republished EdgeProp Singapore's Special Feature on HomeUP, written by Lynn Han, which profiles co-founders Dennis Lim and Yeo Tong Boon and the advisory's fixed fees of $1,999 for HDB flats, $4,999 for condominiums and executive condominiums, and $9,999 for landed homes, before GST.",
+    summary:
+      "The same article as the EdgeProp entry above, carried on Yahoo News Singapore under the EdgeProp masthead and published there at 3pm on the same day.",
+    people: ["dennis-lim", "yeo-tong-boon"],
+    url: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
+    urlLabel: "Read on Yahoo News Singapore",
+    archives: [
       {
-        label: "Yahoo News Singapore, Internet Archive, 7 December 2026",
+        label: "Internet Archive, 7 December 2026",
         href: "https://web.archive.org/web/20261207073254/https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
       },
     ],
@@ -208,6 +242,17 @@ export function getPublishedPressEntries(): PressEntry[] {
 
 export function getUpcomingPressEntries(): PressEntry[] {
   return sortPressEntries(PRESS_ENTRIES.filter((entry) => entry.status === "upcoming"));
+}
+
+export function getPressEntryBySlug(slug: string): PressEntry | undefined {
+  return PRESS_ENTRIES.find((entry) => entry.slug === slug);
+}
+
+/** The entry a republished piece came from, when that original is itself on the page. */
+export function getSyndicationSource(entry: PressEntry): PressEntry | undefined {
+  if (!entry.syndicatedFrom) return undefined;
+  const source = getPressEntryBySlug(entry.syndicatedFrom);
+  return source?.status === "published" ? source : undefined;
 }
 
 export function getPressReleases(): PressEntry[] {

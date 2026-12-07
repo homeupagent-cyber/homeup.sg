@@ -773,7 +773,13 @@ function pressCoverageNode(entry: PressEntry) {
         },
       }),
     ...(entry.presenters?.length && {
-      actor: entry.presenters.map((name) => ({ "@type": "Person", name })),
+      [type === "PodcastEpisode" ? "actor" : "author"]: entry.presenters.map((name) => ({
+        "@type": "Person",
+        name,
+      })),
+    }),
+    ...(entry.syndicatedFrom && {
+      isBasedOn: { "@id": `${SITE_URL}/press#${entry.syndicatedFrom}` },
     }),
     about: { "@id": ORG_ID },
     ...(entry.people.length > 0 && {
