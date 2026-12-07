@@ -80,6 +80,14 @@ export interface PressEntry {
    * https://web.archive.org/save on the day a piece is added, and link the snapshot here.
    */
   archives?: PressLink[];
+  /** Outlet's own promotional graphic for the piece, stored under /public/images/press. */
+  image?: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    credit: string;
+  };
 }
 
 export const PRESS_ENTRIES: PressEntry[] = [
@@ -160,7 +168,7 @@ export const PRESS_ENTRIES: PressEntry[] = [
     dateLabel: "20 June 2026",
     headline: "Coastal Cabana, Jalan Loyang Besar, with Yeo Tong Boon on CNA938's Open House",
     statement:
-      "On 20 June 2026, HomeUP co-founder Yeo Tong Boon appeared as a guest on Open House, CNA938's property programme presented by Susan Ng and Felicia Tan in partnership with 99.co, to review Coastal Cabana at Jalan Loyang Besar, the first executive condominium launch in Pasir Ris in more than a decade.",
+      "On 20 June 2026, HomeUP co-founder Yeo Tong Boon appeared as a guest on Open House, CNA938's property programme presented by Susan Ng and Felicia Tan in partnership with 99.co, to review Coastal Cabana at Jalan Loyang Besar, the first executive condominium launch in Pasir Ris in more than a decade. His fellow guest was Professor Sing Tien Foo, Provost's Chair Professor in the Department of Real Estate at NUS Business School.",
     summary:
       "The segment looked at why Coastal Cabana has drawn so much interest, its lifestyle appeal, the transformation of Pasir Ris and what future developments in the area could mean for homeowners and upgraders. It aired in the Saturday 10am to 11am slot and is available as a podcast on melisten.",
     duration: "16:26",
@@ -179,6 +187,13 @@ export const PRESS_ENTRIES: PressEntry[] = [
         href: "https://web.archive.org/web/20261207073956/https://www.melisten.sg/podcast/playlist/open-house-174966/coastal-cabana-jalan-loyang-besar-yeo-tong-boon-co-founder-homeupsg-3356056",
       },
     ],
+    image: {
+      src: "/images/press/cna938-open-house-coastal-cabana.webp",
+      width: 1440,
+      height: 808,
+      alt: "CNA938 Open House programme graphic: guests Yeo Tong Boon, Co-Founder of HomeUP.sg, and Professor Sing Tien Foo of the NUS Department of Real Estate, with Felicia Tan of 99.co and presenter Susan Ng",
+      credit: "Programme graphic: CNA938",
+    },
   },
 ];
 

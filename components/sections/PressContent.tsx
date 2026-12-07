@@ -144,6 +144,20 @@ function TimelineEntry({ entry }: { entry: PressEntry }) {
         )}
         <p className={`mt-2 ${PROSE}`}>{entry.summary}</p>
 
+        {entry.image && (
+          <figure className="mt-4">
+            <Image
+              src={entry.image.src}
+              width={entry.image.width}
+              height={entry.image.height}
+              alt={entry.image.alt}
+              sizes="(min-width: 768px) 640px, 100vw"
+              className="h-auto w-full rounded-xl border border-neutral-200"
+            />
+            <figcaption className="mt-2 text-xs text-neutral-500">{entry.image.credit}</figcaption>
+          </figure>
+        )}
+
         {(people.length > 0 || entry.url || entry.relatedLinks?.length || entry.archives?.length) && (
           <div className="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-4 text-sm">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
