@@ -18,7 +18,8 @@ export const PRESS_META = {
   publishedIso: "2026-09-18",
 } as const;
 
-export type PressKind = "feature" | "interview" | "commentary" | "press-release";
+export type PressKind =
+  "feature" | "interview" | "commentary" | "press-release";
 export type PressMedium = "Radio" | "Print" | "Online" | "Television";
 export type PressStatus = "published" | "upcoming";
 
@@ -61,6 +62,16 @@ export interface PressEntry {
   date: string;
   /** Human-readable form of `date`, e.g. "20 June 2026". */
   dateLabel: string;
+  /**
+   * The publisher's own timestamp with the Singapore offset, e.g.
+   * "2026-11-30T05:50:00+08:00". Optional: set it only when the outlet shows a time, and
+   * copy that time exactly. It becomes `datePublished` in the structured data, which
+   * matters because a bare date can be read as UTC midnight: the Business Times piece
+   * carries `2026-11-29T21:50Z`, so anything reading UTC dates it to 29 November when the
+   * outlet itself prints 30 November. A full timestamp states the instant and removes the
+   * ambiguity. Leave it unset when the outlet publishes no time.
+   */
+  dateTime?: string;
   headline: string;
   /**
    * One self-contained sentence carrying who, what, outlet, programme and date, written
@@ -110,6 +121,8 @@ export const PRESS_ENTRIES: PressEntry[] = [
     status: "published",
     date: "2026-11-30",
     dateLabel: "30 November 2026",
+    /** Verified 7 December 2026: the page prints "Nov 30, 2026 · 05:50 AM". */
+    dateTime: "2026-11-30T05:50:00+08:00",
     headline:
       "Selling your property in S’pore: Why this advisory built its model on fixed fees, not percentage commissions",
     statement:
@@ -137,6 +150,8 @@ export const PRESS_ENTRIES: PressEntry[] = [
     status: "published",
     date: "2026-12-02",
     dateLabel: "2 December 2026",
+    /** Verified 7 December 2026: the article is timestamped "December 2, 2026 3:00 PM SGT". */
+    dateTime: "2026-12-02T15:00:00+08:00",
     headline:
       "HomeUP: How Singapore's top-ranked fixed-fee agents are disrupting the 2% commission model with a flat $1,999 fee on HDB deals",
     statement:
@@ -146,12 +161,11 @@ export const PRESS_ENTRIES: PressEntry[] = [
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://www.edgeprop.sg/property-news/homeup-how-singapore-top-ranked-fixed-fee-agent-disrupts-2-percent-commission-model-with-flat-1999-fee-on-hdb-deals",
     urlLabel: "Read on EdgeProp",
-    relatedLinks: [
-      {
-        label: "Republished on Yahoo News Singapore",
-        href: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
-      },
-    ],
+    /**
+     * No `relatedLinks` entry for Yahoo: the republication has its own entry, and
+     * `getSyndicatedCopies` derives the cross-link from `syndicatedFrom` on that entry,
+     * so the fact is stated once and points at our own page for it.
+     */
     archives: [
       {
         label: "Internet Archive, 7 December 2026",
@@ -173,6 +187,8 @@ export const PRESS_ENTRIES: PressEntry[] = [
     status: "published",
     date: "2026-12-02",
     dateLabel: "2 December 2026",
+    /** Verified 7 December 2026: Yahoo shows "Wed, 2 December 2026 at 3:00 pm SGT". */
+    dateTime: "2026-12-02T15:00:00+08:00",
     syndicatedFrom: "edgeprop-homeup-fixed-fee-2026-12",
     presenters: ["Lynn Han"],
     headline:
@@ -203,7 +219,8 @@ export const PRESS_ENTRIES: PressEntry[] = [
     status: "published",
     date: "2026-06-20",
     dateLabel: "20 June 2026",
-    headline: "Coastal Cabana, Jalan Loyang Besar, with Yeo Tong Boon on CNA938's Open House",
+    headline:
+      "Coastal Cabana, Jalan Loyang Besar, with Yeo Tong Boon on CNA938's Open House",
     statement:
       "On 20 June 2026, HomeUP co-founder Yeo Tong Boon appeared as a guest on Open House, CNA938's property programme presented by Susan Ng and Felicia Tan in partnership with 99.co, to review Coastal Cabana at Jalan Loyang Besar, the first executive condominium launch in Pasir Ris in more than a decade. His fellow guest was Professor Sing Tien Foo, Provost's Chair Professor in the Department of Real Estate at NUS Business School.",
     summary:
@@ -240,31 +257,143 @@ export function sortPressEntries(entries: PressEntry[]): PressEntry[] {
 }
 
 export function getPublishedPressEntries(): PressEntry[] {
-  return sortPressEntries(PRESS_ENTRIES.filter((entry) => entry.status === "published"));
+  return sortPressEntries(
+    PRESS_ENTRIES.filter((entry) => entry.status === "published"),
+  );
 }
 
 export function getUpcomingPressEntries(): PressEntry[] {
-  return sortPressEntries(PRESS_ENTRIES.filter((entry) => entry.status === "upcoming"));
+  return sortPressEntries(
+    PRESS_ENTRIES.filter((entry) => entry.status === "upcoming"),
+  );
 }
 
 export function getPressEntryBySlug(slug: string): PressEntry | undefined {
   return PRESS_ENTRIES.find((entry) => entry.slug === slug);
 }
 
+/** Only published entries get their own page; upcoming ones live on the timeline alone. */
+export function getPublishedPressEntryBySlug(
+  slug: string,
+): PressEntry | undefined {
+  const entry = getPressEntryBySlug(slug);
+  return entry?.status === "published" ? entry : undefined;
+}
+
+/** Site-relative path of an entry's own page. */
+export function pressEntryPath(entry: PressEntry): string {
+  return `/press/${entry.slug}`;
+}
+
+/** Absolute URL of an entry's own page, for schema, the feed and llms.txt. */
+export function pressEntryUrl(entry: PressEntry): string {
+  return `${SITE_URL}${pressEntryPath(entry)}`;
+}
+
 /** The entry a republished piece came from, when that original is itself on the page. */
-export function getSyndicationSource(entry: PressEntry): PressEntry | undefined {
+export function getSyndicationSource(
+  entry: PressEntry,
+): PressEntry | undefined {
   if (!entry.syndicatedFrom) return undefined;
   const source = getPressEntryBySlug(entry.syndicatedFrom);
   return source?.status === "published" ? source : undefined;
 }
 
+/** The other way round: published entries that are republications of this one. */
+export function getSyndicatedCopies(entry: PressEntry): PressEntry[] {
+  return getPublishedPressEntries().filter(
+    (other) => other.syndicatedFrom === entry.slug,
+  );
+}
+
+/** Published coverage featuring an advisor, newest first, for their profile page. */
+export function getPressEntriesForAgent(slug: string): PressEntry[] {
+  return getPublishedPressEntries().filter((entry) =>
+    entry.people.includes(slug),
+  );
+}
+
+export interface PressOutletRecord {
+  /**
+   * One factual line about the publication, restating its independent authority record
+   * rather than the outlet's own marketing copy. An outlet with no such record gets no
+   * description: we do not write one ourselves.
+   */
+  description: string;
+  /** Authority records for the publication, in `sameAs` order. */
+  sameAs: string[];
+}
+
+/**
+ * The publications that have covered HomeUP, keyed by the exact `outlet` string on an
+ * entry. `sameAs` is what lets a search or answer engine resolve "The Business Times" to
+ * the publication it already knows, rather than treating it as a name on our website.
+ *
+ * Every identifier below was read from Wikidata on 8 December 2026, and each one's official
+ * website claim matches the `outletUrl` we link to. Only add an outlet here when an
+ * independent authority record exists: EdgeProp Singapore has none, so it is deliberately
+ * absent, and its publisher node and entry page carry its own name and URL alone.
+ */
+export const PRESS_OUTLETS: Record<string, PressOutletRecord> = {
+  "The Business Times": {
+    description: "The Business Times is Singapore's financial daily newspaper.",
+    sameAs: [
+      "https://www.wikidata.org/wiki/Q2928751",
+      "https://en.wikipedia.org/wiki/The_Business_Times_(Singapore)",
+    ],
+  },
+  CNA938: {
+    description:
+      "CNA938 is Mediacorp's English-language news radio station in Singapore.",
+    sameAs: [
+      "https://www.wikidata.org/wiki/Q4645886",
+      "https://en.wikipedia.org/wiki/CNA938",
+    ],
+  },
+  "Yahoo News Singapore": {
+    description:
+      "Yahoo News Singapore is the Singapore edition of Yahoo News, Yahoo's news website.",
+    sameAs: [
+      "https://www.wikidata.org/wiki/Q3044717",
+      "https://en.wikipedia.org/wiki/Yahoo_News",
+    ],
+  },
+};
+
+export function getPressOutletRecord(
+  entry: PressEntry,
+): PressOutletRecord | undefined {
+  return PRESS_OUTLETS[entry.outlet];
+}
+
+/**
+ * Pre-written attribution for a single piece of coverage.
+ *
+ * `presenters` holds the journalists bylined on a written piece, but on a programme entry
+ * it holds the presenters, who host rather than write. So a byline is only put in the
+ * author position when there is no programme; a programme is named after the title
+ * instead, which is how a broadcast segment is cited.
+ */
+export function pressEntryCitation(entry: PressEntry): string {
+  const byline =
+    !entry.programme && entry.presenters?.length
+      ? `${entry.presenters.join(", ")}, `
+      : "";
+  const programme = entry.programme ? `${entry.programme}, ` : "";
+  return `${byline}“${entry.headline}”, ${programme}${entry.outlet}, ${entry.dateLabel}. ${entry.url ?? pressEntryUrl(entry)}`;
+}
+
 export function getPressReleases(): PressEntry[] {
-  return getPublishedPressEntries().filter((entry) => entry.kind === "press-release");
+  return getPublishedPressEntries().filter(
+    (entry) => entry.kind === "press-release",
+  );
 }
 
 /** The citable sentences for every published entry, newest first. */
 export function getPressStatements(): string[] {
-  return getPublishedPressEntries().flatMap((entry) => (entry.statement ? [entry.statement] : []));
+  return getPublishedPressEntries().flatMap((entry) =>
+    entry.statement ? [entry.statement] : [],
+  );
 }
 
 export const PRESS_KIND_LABELS: Record<PressKind, string> = {
@@ -275,7 +404,10 @@ export const PRESS_KIND_LABELS: Record<PressKind, string> = {
 };
 
 /** Agent slugs of the people available to media for comment, in display order. */
-export const PRESS_SPOKESPERSON_SLUGS = ["dennis-lim", "yeo-tong-boon"] as const;
+export const PRESS_SPOKESPERSON_SLUGS = [
+  "dennis-lim",
+  "yeo-tong-boon",
+] as const;
 
 export interface PressSpokespersonNote {
   /** One sentence on what this person can speak to, written for a journalist. */

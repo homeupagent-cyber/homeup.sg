@@ -3,8 +3,18 @@ import { getAgentBySlug, getAgentShareImage } from "@/lib/data/agents";
 import type { FaqItem } from "@/lib/data/faqs";
 import type { PlaybookVideo } from "@/lib/data/playbook";
 import type { Listing } from "@/lib/listings/types";
-import { getPublishedPressEntries, PRESS_META, type PressEntry } from "@/lib/data/press";
-import { INDEPENDENT_RANKING, TRACK_RECORD_META } from "@/lib/data/track-record";
+import {
+  getPublishedPressEntries,
+  getPressEntriesForAgent,
+  PRESS_META,
+  PRESS_OUTLETS,
+  pressEntryUrl,
+  type PressEntry,
+} from "@/lib/data/press";
+import {
+  INDEPENDENT_RANKING,
+  TRACK_RECORD_META,
+} from "@/lib/data/track-record";
 import { getPublicListingUrl } from "@/lib/listings/utils";
 import {
   externalVideoWatchUrl,
@@ -364,6 +374,12 @@ function agentSameAs(agent: Agent): string[] {
 
 export function personSchema(agent: Agent) {
   const sameAs = agentSameAs(agent);
+  /**
+   * Media coverage of this advisor, attached to the same Person `@id` the press pages use.
+   * Without it the coverage only hangs off the person on /press, and an engine reading the
+   * profile page has no way to see that the same person has been covered elsewhere.
+   */
+  const coverage = getPressEntriesForAgent(agent.slug);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -381,6 +397,11 @@ export function personSchema(agent: Agent) {
     },
     knowsAbout: agent.specialties,
     ...(sameAs.length > 0 && { sameAs }),
+    ...(coverage.length > 0 && {
+      subjectOf: coverage.map((entry) => ({
+        "@id": `${SITE_URL}/press#${entry.slug}`,
+      })),
+    }),
   };
 }
 
@@ -497,7 +518,9 @@ type VideoSchemaInput = {
 };
 
 function buildVideoObjectSchema(video: VideoSchemaInput) {
-  const pageUrl = video.slug ? `${SITE_URL}/playbook/watch/${video.slug}` : undefined;
+  const pageUrl = video.slug
+    ? `${SITE_URL}/playbook/watch/${video.slug}`
+    : undefined;
   const thumbnailUrl = resolveThumbnail(video.thumbnail, video.videoUrl);
 
   return {
@@ -573,7 +596,12 @@ export function articleSchema(video: PlaybookVideo, authorAgentSlug?: string) {
     url,
     ...(video.tags?.length ? { keywords: video.tags.join(", ") } : {}),
     ...(video.videoUrl && video.thumbnail
-      ? { video: buildVideoObjectSchema({ ...video, description: video.description || video.title }) }
+      ? {
+          video: buildVideoObjectSchema({
+            ...video,
+            description: video.description || video.title,
+          }),
+        }
       : {}),
   };
 }
@@ -722,6 +750,22 @@ export function trackRecordSchema() {
   };
 }
 
+/**
+ * The publication that carried a piece, as an identified node rather than a bare name.
+ * The `@id` is derived from the outlet's own domain so repeat coverage by the same outlet
+ * resolves to one entity, and `sameAs` carries the authority records from
+ * PRESS_OUTLET_AUTHORITY_RECORDS where the publication has any.
+ */
+function pressOutletNode(entry: PressEntry) {
+  const record = PRESS_OUTLETS[entry.outlet];
+  return {
+    "@type": "NewsMediaOrganization",
+    ...(entry.outletUrl && { "@id": `${entry.outletUrl}/#organization` }),
+    name: entry.outlet,
+    ...(entry.outletUrl && { url: entry.outletUrl }),
+    ...(record && { description: record.description, sameAs: record.sameAs }),
+  };
+}
 
 function pressDurationToIso(duration: string): string | undefined {
   const parts = duration.split(":").map(Number);
@@ -740,8 +784,14 @@ function pressDurationToIso(duration: string): string | undefined {
 function pressCoverageNode(entry: PressEntry) {
   const id = `${SITE_URL}/press#${entry.slug}`;
   const isRelease = entry.kind === "press-release";
-  const type = isRelease ? "Article" : entry.medium === "Radio" ? "PodcastEpisode" : "NewsArticle";
-  const duration = entry.duration ? pressDurationToIso(entry.duration) : undefined;
+  const type = isRelease
+    ? "Article"
+    : entry.medium === "Radio"
+      ? "PodcastEpisode"
+      : "NewsArticle";
+  const duration = entry.duration
+    ? pressDurationToIso(entry.duration)
+    : undefined;
 
   return {
     "@type": type,
@@ -752,18 +802,23 @@ function pressCoverageNode(entry: PressEntry) {
     ...(entry.summary && entry.statement && { abstract: entry.summary }),
     ...(entry.url && { url: entry.url }),
     ...(entry.archives?.length && {
-      archivedAt: entry.archives.length === 1 ? entry.archives[0].href : entry.archives.map((a) => a.href),
+      archivedAt:
+        entry.archives.length === 1
+          ? entry.archives[0].href
+          : entry.archives.map((a) => a.href),
     }),
-    ...(entry.date.length === 10 && { datePublished: entry.date }),
+    /**
+     * The outlet's own timestamp when it published one, so no consumer has to guess a
+     * time zone; otherwise the bare date.
+     */
+    ...(entry.dateTime
+      ? { datePublished: entry.dateTime }
+      : entry.date.length === 10 && { datePublished: entry.date }),
     ...(duration && { duration }),
     inLanguage: "en-SG",
-    publisher: isRelease
-      ? { "@id": ORG_ID }
-      : {
-          "@type": "NewsMediaOrganization",
-          name: entry.outlet,
-          ...(entry.outletUrl && { url: entry.outletUrl }),
-        },
+    /** Our own page for this piece, so engines know which URL of ours describes it. */
+    mainEntityOfPage: { "@id": `${pressEntryUrl(entry)}#webpage` },
+    publisher: isRelease ? { "@id": ORG_ID } : pressOutletNode(entry),
     ...(type === "PodcastEpisode" &&
       entry.programme && {
         partOfSeries: {
@@ -773,17 +828,21 @@ function pressCoverageNode(entry: PressEntry) {
         },
       }),
     ...(entry.presenters?.length && {
-      [type === "PodcastEpisode" ? "actor" : "author"]: entry.presenters.map((name) => ({
-        "@type": "Person",
-        name,
-      })),
+      [type === "PodcastEpisode" ? "actor" : "author"]: entry.presenters.map(
+        (name) => ({
+          "@type": "Person",
+          name,
+        }),
+      ),
     }),
     ...(entry.syndicatedFrom && {
       isBasedOn: { "@id": `${SITE_URL}/press#${entry.syndicatedFrom}` },
     }),
     about: { "@id": ORG_ID },
     ...(entry.people.length > 0 && {
-      mentions: entry.people.map((slug) => ({ "@id": `${SITE_URL}/agents/${slug}#person` })),
+      mentions: entry.people.map((slug) => ({
+        "@id": `${SITE_URL}/agents/${slug}#person`,
+      })),
     }),
   };
 }
@@ -794,10 +853,9 @@ function pressCoverageNode(entry: PressEntry) {
  * `#website` and `#organization` nodes, and each featured advisor gets a Person node
  * whose `subjectOf` lists the coverage they appear in.
  */
-export function pressPageSchema() {
-  const published = getPublishedPressEntries();
+function pressPersonNodes(entries: PressEntry[]) {
   const coverageIds = new Map<string, string[]>();
-  for (const entry of published) {
+  for (const entry of entries) {
     for (const slug of entry.people) {
       const ids = coverageIds.get(slug) ?? [];
       ids.push(`${SITE_URL}/press#${entry.slug}`);
@@ -805,7 +863,7 @@ export function pressPageSchema() {
     }
   }
 
-  const people = [...coverageIds.entries()].flatMap(([slug, ids]) => {
+  return [...coverageIds.entries()].flatMap(([slug, ids]) => {
     const agent = getAgentBySlug(slug);
     if (!agent) return [];
     return [
@@ -820,6 +878,11 @@ export function pressPageSchema() {
       },
     ];
   });
+}
+
+export function pressPageSchema() {
+  const published = getPublishedPressEntries();
+  const people = pressPersonNodes(published);
 
   return {
     "@context": "https://schema.org",
@@ -855,6 +918,47 @@ export function pressPageSchema() {
         })),
       },
       ...people,
+    ],
+  };
+}
+
+/**
+ * Citation graph for a single coverage item's own page, /press/<slug>. The coverage node
+ * keeps the same `@id` it has on /press, because it is the same piece of coverage
+ * described in two places, and `mainEntity` plus `mainEntityOfPage` tell an engine that
+ * this page is the one that is about it. `citation` points at the outlet's article and at
+ * the archive snapshots, so the sources of every claim on the page are machine-readable.
+ */
+export function pressEntryPageSchema(entry: PressEntry) {
+  const pageId = `${pressEntryUrl(entry)}#webpage`;
+  const citations = [
+    ...(entry.url ? [entry.url] : []),
+    ...(entry.archives?.map((archive) => archive.href) ?? []),
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemPage",
+        "@id": pageId,
+        url: pressEntryUrl(entry),
+        name: `${entry.outlet}: ${entry.headline}`,
+        description: entry.statement ?? entry.summary,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": ORG_ID },
+        mainEntity: pressCoverageNode(entry),
+        ...(citations.length > 0 && { citation: citations }),
+        datePublished: PRESS_META.publishedIso,
+        dateModified: PRESS_META.lastUpdatedIso,
+        lastReviewed: PRESS_META.lastUpdatedIso,
+        inLanguage: "en-SG",
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: [".speakable-coverage"],
+        },
+      },
+      ...pressPersonNodes([entry]),
     ],
   };
 }

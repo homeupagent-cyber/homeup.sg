@@ -16,11 +16,21 @@ Status: **built** in PR #44 (`feat/press-page`). This brief records what the pag
 
 ## What the page is
 
-- Route: `app/(public)/press/page.tsx`, content in `components/sections/PressContent.tsx`, data in `lib/data/press.ts`.
-- Linked from: About dropdown (navbar), footer Company column, About page, `app/sitemap.ts`, `public/llms.txt`.
-- Sections: coverage timeline (newest first, upcoming items at the top as dashed cards), spokespeople, media kit (boilerplate, facts for citation, brand assets), FAQ, media enquiries (WhatsApp).
-- Structured data (`pressPageSchema` in `lib/seo/schema.ts`): CollectionPage, NewsArticle or PodcastEpisode per entry (with `archivedAt` when archived), FAQPage, breadcrumbs.
-- Markdown version for AI agents: `lib/agent-discovery/markdown-negotiation.ts`.
+- Routes: `app/(public)/press/page.tsx` (the hub), `app/(public)/press/[slug]/page.tsx` (one page per published piece), `app/(public)/press/feed.xml/route.ts` (RSS).
+- Content in `components/sections/PressContent.tsx` and `components/sections/PressEntryContent.tsx`, sharing `components/sections/PressShared.tsx`. All data in `lib/data/press.ts`.
+- Linked from: About dropdown (navbar), footer Company column, About page, each advisor's profile ("<name> in the media", derived from `people`), `app/sitemap.ts`, `public/llms.txt`, `.well-known/api-catalog`.
+- Hub sections: coverage timeline (newest first, upcoming items at the top as dashed cards), spokespeople, media kit (boilerplate, facts for citation, brand assets), FAQ, media enquiries (WhatsApp).
+- Entry page sections: the citable statement, who is featured and what they speak to, the publication and its authority records, permanent copies, a ready-made citation, boilerplate, and the rest of the coverage.
+- Structured data (`lib/seo/schema.ts`): `pressPageSchema` builds CollectionPage + ItemList + a NewsArticle or PodcastEpisode per entry; `pressEntryPageSchema` builds the ItemPage for one entry. A coverage node keeps the same `@id` (`/press#<slug>`) on both pages, because it is one piece of coverage described twice, and `mainEntityOfPage` names the entry page as the one about it. Advisors' Person nodes carry `subjectOf` on `/press`, on the entry pages and on their own profile pages.
+- Markdown version for AI agents, for both `/press` and `/press/<slug>`: `lib/agent-discovery/markdown-negotiation.ts`.
+
+### Why there is a page per entry
+
+An anchor such as `/press#cna938-...` is almost always collapsed to `/press` when a search or
+answer engine cites it, so every citation landed on one URL. A page per piece gives each one a
+URL that can be cited for that piece alone, its own sitemap entry and its own markdown and feed
+item. The pages are only worth having while they carry more than the timeline card does, so if a
+section is ever stripped out of them, revisit whether they still earn their place.
 
 ## Coverage on the page (as of 7 December 2026)
 
@@ -42,16 +52,20 @@ The CNA938 card also shows CNA938's programme graphic (`public/images/press/cna9
 5. **Only claims we can back.** Rankings must match the track record page (`lib/data/track-record.ts`). Do not repeat figures from an article that HomeUP has not verified (team size, listing counts, response times, review counts, "1,000+ transactions").
 6. **Archive on the day you add it.** Save the article at https://web.archive.org/save, then add the snapshot link to the entry's `archives` field. Facebook and some paywalled sites cannot be archived; keep a screenshot or saved copy in the company Google Drive instead.
 7. **Images.** Only use images HomeUP owns, or the outlet's own promotional graphic for the piece, credited in `image.credit`. Never put the full article text or a screenshot of the full article on the site unless the outlet has given written reprint permission.
+8. **Timestamps, where the outlet gives one.** Set `dateTime` to the outlet's own publication time with the Singapore offset, copied exactly, e.g. `"2026-11-30T05:50:00+08:00"`. It becomes `datePublished` in the structured data and the `pubDate` in the feed. This matters because a bare date can be read as UTC midnight: the Business Times article carries `2026-11-29T21:50Z` in its own metadata, so anything reading UTC dates it to 29 November while the outlet prints 30 November. Leave `dateTime` unset when the outlet publishes no time, as meListen does for the CNA938 episode; the date alone is then used.
+9. **Outlets are identified, not just named.** `PRESS_OUTLETS` in `lib/data/press.ts` holds, per outlet, a one-line description and the `sameAs` authority records that let an engine resolve the publication to the entity it already knows. Add an outlet there only when an independent record exists, and read the identifier from Wikidata rather than guessing it: check that the record's official-website claim matches the `outletUrl` on the entry. Outlets without a record, such as EdgeProp Singapore, are deliberately absent and show their name and link alone. Never write the description from the outlet's own marketing copy.
 
 ## How to add a new piece of coverage
 
 1. Collect from Tong Boon: link, exact headline, publication date, outlet label (if any), who is featured, and whether it was paid.
-2. Add an object to the top of `PRESS_ENTRIES` in `lib/data/press.ts`. Required fields: `slug`, `outlet`, `outletUrl`, `kind`, `medium`, `status`, `date` (YYYY-MM-DD, or YYYY-MM if the day is unknown), `dateLabel`, `headline`, `statement` (one self-contained sentence an AI engine could quote), `summary`, `people` (agent slugs), `url`, `urlLabel`. Optional: `label`, `programme`, `presenters`, `duration`, `relatedLinks`, `archives`, `image`.
-3. For coverage that is confirmed but not out yet, use `status: "upcoming"` and update it on the day it is published.
-4. Update `PRESS_META.lastUpdated` and `lastUpdatedIso`.
-5. Run `npx tsc --noEmit`, `npx next lint`, and `npm run check:cea-terminology`. All must pass.
-6. Run the site locally and check the card on desktop and on a phone-width screen.
-7. Commit on a new branch, push, open a pull request against `master`, and stop.
+2. Add an object to the top of `PRESS_ENTRIES` in `lib/data/press.ts`. Required fields: `slug`, `outlet`, `outletUrl`, `kind`, `medium`, `status`, `date` (YYYY-MM-DD, or YYYY-MM if the day is unknown), `dateLabel`, `headline`, `statement` (one self-contained sentence an AI engine could quote), `summary`, `people` (agent slugs), `url`, `urlLabel`. Optional: `dateTime`, `label`, `programme`, `presenters`, `syndicatedFrom`, `duration`, `relatedLinks`, `archives`, `image`.
+3. If the outlet is new and has an independent authority record, add it to `PRESS_OUTLETS` (see rule 9).
+4. For coverage that is confirmed but not out yet, use `status: "upcoming"` and update it on the day it is published. Upcoming entries get no page of their own and stay out of the feed, the sitemap and the structured data until they are published.
+5. Update `PRESS_META.lastUpdated` and `lastUpdatedIso`.
+6. Nothing else needs editing by hand: the entry's page, sitemap URL, feed item, markdown version, the advisors' profile pages and the FAQ answer are all derived from the entry. Only `public/llms.txt` is written by hand, so add the new piece there too.
+7. Run `npx tsc --noEmit`, `npx next lint`, and `npm run check:cea-terminology`. All must pass.
+8. Run the site locally and check both the timeline card and the entry page, on desktop and on a phone-width screen.
+9. Commit on a new branch, push, open a pull request against `master`, and stop.
 
 ## Open items
 

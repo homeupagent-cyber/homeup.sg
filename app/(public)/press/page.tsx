@@ -12,6 +12,7 @@ export const metadata = buildPageMetadata({
     "Media coverage of HomeUP, Singapore's fixed-fee property advisory, including co-founder Yeo Tong Boon on CNA938's Open House (20 June 2026). Spokespeople, boilerplate, brand assets and the press line for journalists.",
   path: "/press",
   ogImageAlt: "The HomeUP advisory team, Singapore",
+  rssFeedPath: "/press/feed.xml",
 });
 
 export default function PressPage() {
