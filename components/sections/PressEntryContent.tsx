@@ -57,6 +57,9 @@ export function PressEntryContent({ entry }: { entry: PressEntry }) {
       ? [
           {
             agent,
+            credential: isSpokesperson(slug)
+              ? (PRESS_SPOKESPERSON_NOTES[slug].credential ?? null)
+              : null,
             speaksTo: isSpokesperson(slug)
               ? PRESS_SPOKESPERSON_NOTES[slug].speaksTo
               : null,
@@ -197,7 +200,7 @@ export function PressEntryContent({ entry }: { entry: PressEntry }) {
             <div className="mx-auto max-w-3xl">
               <h2 className="section-title !text-left">Who is featured</h2>
               <div className="mt-6 flex flex-col gap-6">
-                {people.map(({ agent, speaksTo }) => (
+                {people.map(({ agent, speaksTo, credential }) => (
                   <div
                     key={agent.slug}
                     className="rounded-2xl border border-neutral-200 bg-white p-6"
@@ -212,6 +215,11 @@ export function PressEntryContent({ entry }: { entry: PressEntry }) {
                       CEA {agent.cea}
                     </p>
                     {speaksTo && <p className={`mt-3 ${PROSE}`}>{speaksTo}</p>}
+                    {credential && (
+                      <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                        {credential}
+                      </p>
+                    )}
                     <Link
                       href={`/agents/${agent.slug}`}
                       className={`mt-4 ${ACTION_LINK}`}

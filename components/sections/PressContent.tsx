@@ -443,6 +443,11 @@ export function PressContent() {
                   <p className="mt-4 border-t border-neutral-200 pt-4 text-sm leading-relaxed text-neutral-700">
                     {note.speaksTo}
                   </p>
+                  {note.credential && (
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                      {note.credential}
+                    </p>
+                  )}
                   <Link
                     href={`/agents/${agent.slug}`}
                     className={`mt-4 ${ACTION_LINK}`}

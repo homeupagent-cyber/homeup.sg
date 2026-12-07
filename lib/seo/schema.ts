@@ -363,6 +363,37 @@ export function speakableWebPageSchema({
   };
 }
 
+/**
+ * `alumniOf` and `hasCredential` for an advisor who has a recorded qualification, so the
+ * same facts appear on every Person node for them: their profile, the press pages and the
+ * track record page. Returns an empty object when there is nothing recorded, so it can be
+ * spread unconditionally.
+ */
+export function agentEducationNodes(agent: Agent) {
+  const education = agent.education;
+  if (!education) return {};
+
+  return {
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: education.institution,
+      ...(education.institutionUrl && { url: education.institutionUrl }),
+    },
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "degree",
+      name: education.credential,
+      ...(education.honours && { educationalLevel: education.honours }),
+      ...(education.year && { dateCreated: education.year }),
+      recognizedBy: {
+        "@type": "CollegeOrUniversity",
+        name: education.institution,
+        ...(education.institutionUrl && { url: education.institutionUrl }),
+      },
+    },
+  };
+}
+
 function agentSameAs(agent: Agent): string[] {
   const links: string[] = [];
   if (agent.social?.instagram) links.push(agent.social.instagram);
@@ -396,6 +427,7 @@ export function personSchema(agent: Agent) {
       value: agent.cea,
     },
     knowsAbout: agent.specialties,
+    ...agentEducationNodes(agent),
     ...(sameAs.length > 0 && { sameAs }),
     ...(coverage.length > 0 && {
       subjectOf: coverage.map((entry) => ({
@@ -691,10 +723,11 @@ export function trackRecordSchema() {
         jobTitle: "Co-Founder",
         worksFor: { "@id": ORG_ID },
         url: `${SITE_URL}/agents/yeo-tong-boon`,
-        alumniOf: {
-          "@type": "CollegeOrUniversity",
-          name: "National University of Singapore",
-        },
+        /** From the agent record, so the degree is stated the same way on every page. */
+        ...(() => {
+          const agent = getAgentBySlug("yeo-tong-boon");
+          return agent ? agentEducationNodes(agent) : {};
+        })(),
       },
       {
         // Third-party ranking computed from the same CEA records. Modelled as a
@@ -874,6 +907,7 @@ function pressPersonNodes(entries: PressEntry[]) {
         url: `${SITE_URL}/agents/${slug}`,
         ...(agent.profileTitle && { jobTitle: agent.profileTitle }),
         worksFor: { "@id": ORG_ID },
+        ...agentEducationNodes(agent),
         subjectOf: ids.map((id) => ({ "@id": id })),
       },
     ];
