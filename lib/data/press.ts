@@ -173,6 +173,12 @@ export const PRESS_ENTRIES: PressEntry[] = [
         href: "https://www.facebook.com/99dotco/photos/tune-in-to-cna938-this-saturday-morning-as-we-dive-into-what-does-the-second-hal/1494583932711957/",
       },
     ],
+    archives: [
+      {
+        label: "meListen episode page, Internet Archive, 7 December 2026",
+        href: "https://web.archive.org/web/20261207073956/https://www.melisten.sg/podcast/playlist/open-house-174966/coastal-cabana-jalan-loyang-besar-yeo-tong-boon-co-founder-homeupsg-3356056",
+      },
+    ],
   },
 ];
 
