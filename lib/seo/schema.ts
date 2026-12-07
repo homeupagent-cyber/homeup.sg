@@ -751,6 +751,9 @@ function pressCoverageNode(entry: PressEntry) {
     description: entry.statement ?? entry.summary,
     ...(entry.summary && entry.statement && { abstract: entry.summary }),
     ...(entry.url && { url: entry.url }),
+    ...(entry.archives?.length && {
+      archivedAt: entry.archives.length === 1 ? entry.archives[0].href : entry.archives.map((a) => a.href),
+    }),
     ...(entry.date.length === 10 && { datePublished: entry.date }),
     ...(duration && { duration }),
     inLanguage: "en-SG",

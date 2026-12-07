@@ -74,6 +74,12 @@ export interface PressEntry {
   urlLabel?: string;
   /** Secondary provenance links, e.g. the outlet's own announcement of the segment. */
   relatedLinks?: PressLink[];
+  /**
+   * Permanent third-party copies (Internet Archive / Wayback Machine), so the record of
+   * the coverage survives if the outlet takes the original down. Save a snapshot at
+   * https://web.archive.org/save on the day a piece is added, and link the snapshot here.
+   */
+  archives?: PressLink[];
 }
 
 export const PRESS_ENTRIES: PressEntry[] = [
@@ -96,6 +102,12 @@ export const PRESS_ENTRIES: PressEntry[] = [
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://www.businesstimes.com.sg/property/singapore-fixed-fee-property-advisory-homeup",
     urlLabel: "Read on The Business Times",
+    archives: [
+      {
+        label: "Internet Archive, 7 December 2026",
+        href: "https://web.archive.org/web/20261207073127/https://www.businesstimes.com.sg/property/singapore-fixed-fee-property-advisory-homeup",
+      },
+    ],
   },
   {
     slug: "edgeprop-homeup-fixed-fee-2026-12",
@@ -121,6 +133,16 @@ export const PRESS_ENTRIES: PressEntry[] = [
       {
         label: "Also on Yahoo News Singapore",
         href: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
+      },
+    ],
+    archives: [
+      {
+        label: "EdgeProp, Internet Archive, 7 December 2026",
+        href: "https://web.archive.org/web/20261207073203/https://www.edgeprop.sg/property-news/homeup-how-singapore-top-ranked-fixed-fee-agent-disrupts-2-percent-commission-model-with-flat-1999-fee-on-hdb-deals",
+      },
+      {
+        label: "Yahoo News Singapore, Internet Archive, 7 December 2026",
+        href: "https://web.archive.org/web/20261207073254/https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
       },
     ],
   },

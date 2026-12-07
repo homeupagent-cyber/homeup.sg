@@ -144,7 +144,7 @@ function TimelineEntry({ entry }: { entry: PressEntry }) {
         )}
         <p className={`mt-2 ${PROSE}`}>{entry.summary}</p>
 
-        {(people.length > 0 || entry.url || entry.relatedLinks?.length) && (
+        {(people.length > 0 || entry.url || entry.relatedLinks?.length || entry.archives?.length) && (
           <div className="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-4 text-sm">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               {people.length > 0 && (
@@ -178,6 +178,24 @@ function TimelineEntry({ entry }: { entry: PressEntry }) {
                 {entry.relatedLinks.map((link, index) => (
                   <span key={link.href}>
                     {index > 0 && ", "}
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={INLINE_LINK}
+                    >
+                      {link.label}
+                    </a>
+                  </span>
+                ))}
+              </p>
+            ) : null}
+            {entry.archives?.length ? (
+              <p className="text-neutral-600">
+                Archived copy:{" "}
+                {entry.archives.map((link, index) => (
+                  <span key={link.href}>
+                    {index > 0 && "; "}
                     <a
                       href={link.href}
                       target="_blank"
