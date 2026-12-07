@@ -28,7 +28,7 @@ Status: **built** in PR #44 (`feat/press-page`). This brief records what the pag
 |---|---|---|---|---|
 | 2 Dec 2026 | EdgeProp Singapore | Special Feature | Dennis Lim, Yeo Tong Boon | Internet Archive 7 Dec 2026 |
 | 2 Dec 2026 | Yahoo News Singapore | Feature, republished from EdgeProp, by Lynn Han | Dennis Lim, Yeo Tong Boon | Internet Archive 7 Dec 2026 |
-| 30 Nov 2026 | The Business Times | Branded Content | Dennis Lim, Yeo Tong Boon | Internet Archive 7 Dec 2026 |
+| 30 Nov 2026 | The Business Times | Feature (the outlet's own label is not shown, see rule 2) | Dennis Lim, Yeo Tong Boon | Internet Archive 7 Dec 2026 |
 | 20 Jun 2026 | CNA938 *Open House* (with 99.co) | Interview | Yeo Tong Boon (fellow guest: Prof Sing Tien Foo, NUS) | meListen page, Internet Archive 7 Dec 2026 |
 
 The CNA938 card also shows CNA938's programme graphic (`public/images/press/cna938-open-house-coastal-cabana.webp`), credited "Programme graphic: CNA938".
@@ -36,7 +36,7 @@ The CNA938 card also shows CNA938's programme graphic (`public/images/press/cna9
 ## Rules for every entry
 
 1. **Verifiable only.** Every entry needs a public link, or a copy Tong Boon has supplied. Do not write a headline, date or byline from memory or from the URL slug. Copy the headline exactly as the outlet published it.
-2. **Keep the outlet's label.** If the outlet marks the piece as "Branded Content", "Special Feature", "Sponsored", "Partner content" or similar, put that exact text in the entry's `label` field. Never leave out a label the outlet applied.
+2. **Labels are Tong Boon's call, per entry.** Where an outlet marks a piece as "Branded Content", "Special Feature", "Sponsored", "Partner content" or similar, do not copy or drop that label on your own. Ask him. Decision of 7 December 2026, replacing the earlier rule that always copied the outlet's label: EdgeProp's "Special Feature" is shown, The Business Times' label is not, even though the Business Times page still displays it. When a label is used, reproduce the outlet's exact wording and casing in the `label` field.
 3. **Syndicated copies get their own entry, marked as republications.** Decision by Tong Boon, 7 December 2026, replacing the earlier rule that kept them as a `relatedLinks` item on the original. When another site republishes the same article (for example Yahoo News Singapore carrying EdgeProp), give it its own entry so the outlet is visible, and set `syndicatedFrom` to the original entry's slug. That prints "Republished from <outlet>" on the card, links the two, and emits `isBasedOn` in the structured data, so the same article is never presented as two separate pieces of coverage. Do not copy the original's `label` onto the republication unless the republishing outlet displays that label itself. Keep each outlet's archive snapshot on its own entry.
 4. **Summaries in our own words.** Do not paste paragraphs from the article. No quote longer than 15 words, and at most one quote per article.
 5. **Only claims we can back.** Rankings must match the track record page (`lib/data/track-record.ts`). Do not repeat figures from an article that HomeUP has not verified (team size, listing counts, response times, review counts, "1,000+ transactions").

@@ -102,7 +102,10 @@ export const PRESS_ENTRIES: PressEntry[] = [
     outlet: "The Business Times",
     outletUrl: "https://www.businesstimes.com.sg",
     kind: "feature",
-    label: "Branded Content",
+    /**
+     * No `label` by decision of Tong Boon, 7 December 2026, although the Business Times
+     * page carries one. Do not add or remove a label on any entry without asking him.
+     */
     medium: "Online",
     status: "published",
     date: "2026-11-30",
@@ -110,7 +113,7 @@ export const PRESS_ENTRIES: PressEntry[] = [
     headline:
       "Selling your property in S’pore: Why this advisory built its model on fixed fees, not percentage commissions",
     statement:
-      "On 30 November 2026, The Business Times published a Branded Content feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon, explaining why it charges sellers a fixed fee from $1,999 before GST instead of a percentage commission.",
+      "On 30 November 2026, The Business Times published a feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon, explaining why it charges sellers a fixed fee from $1,999 before GST instead of a percentage commission.",
     summary:
       "The co-founders' case is that selling a home takes much the same work whatever the price, so the fee should not rise with it. The piece also notes that HomeUP sellers host their own viewings, which is part of how the fixed fee works.",
     people: ["dennis-lim", "yeo-tong-boon"],
@@ -177,7 +180,7 @@ export const PRESS_ENTRIES: PressEntry[] = [
     statement:
       "On 2 December 2026, Yahoo News Singapore republished EdgeProp Singapore's Special Feature on HomeUP, written by Lynn Han, which profiles co-founders Dennis Lim and Yeo Tong Boon and the advisory's fixed fees of $1,999 for HDB flats, $4,999 for condominiums and executive condominiums, and $9,999 for landed homes, before GST.",
     summary:
-      "The same article as the EdgeProp entry above, carried on Yahoo News Singapore under the EdgeProp masthead and published there at 3pm on the same day.",
+      "The same article as the EdgeProp entry above, carried on Yahoo News Singapore under the EdgeProp masthead. Both carry the same timestamp, 3pm Singapore time on 2 December 2026.",
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
     urlLabel: "Read on Yahoo News Singapore",
