@@ -13,7 +13,7 @@ import { SITE_URL } from "@/lib/seo/constants";
 export const PRESS_META = {
   lastUpdated: "December 2026",
   /** ISO form for schema.org dateModified. */
-  lastUpdatedIso: "2026-12-06",
+  lastUpdatedIso: "2026-12-07",
   /** The day the page first went live, for schema.org datePublished. */
   publishedIso: "2026-09-18",
 } as const;
