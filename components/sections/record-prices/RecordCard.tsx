@@ -1,15 +1,13 @@
 import { formatMoney, type RecordCardData } from "@/lib/data/record-prices-shared";
 
 /**
- * One record card, shared by the HDB and condo record-price pages. A server component: the
- * card is always in the HTML. RecordFilters hides it with CSS (the group-data classes below)
- * only when a filter that excludes it is picked.
+ * One record card, shared by the HDB and condo record-price pages. A server component, so the
+ * card is always in the HTML. It describes the sale as it stood when HomeUP sold it.
  */
 
 const BADGE_TONE: Record<RecordCardData["badge"]["tone"], string> = {
   record: "bg-amber-50 text-amber-900 ring-amber-300",
   tie: "bg-primary-50 text-primary-800 ring-primary-200",
-  past: "bg-neutral-100 text-neutral-700 ring-neutral-200",
 };
 
 function CompareBar({
@@ -21,10 +19,9 @@ function CompareBar({
   label: string;
   price: number;
   percent: number;
-  tone: "ours" | "ours-past" | "prev";
+  tone: "ours" | "prev";
 }) {
-  const fill =
-    tone === "ours" ? "bg-amber-400" : tone === "ours-past" ? "bg-neutral-400" : "bg-neutral-300";
+  const fill = tone === "ours" ? "bg-amber-400" : "bg-neutral-300";
   return (
     <div className="flex items-center gap-3">
       <span className="w-[4.5rem] shrink-0 text-xs text-neutral-600 sm:w-20">{label}</span>
@@ -39,20 +36,10 @@ function CompareBar({
 }
 
 export function RecordCard({ card }: { card: RecordCardData }) {
-  const { badge, comparison, comparisonPercent, caption, footnote } = card;
-  const past = card.filterGroup === "overtaken";
-  const hideWhen =
-    card.filterGroup === "standing"
-      ? "group-data-[filter=overtaken]/records:hidden"
-      : "group-data-[filter=standing]/records:hidden";
+  const { badge, comparison, comparisonPercent, caption } = card;
 
   return (
-    <article
-      data-status={card.filterGroup}
-      className={`flex flex-col gap-4 rounded-2xl border p-5 sm:p-6 ${hideWhen} ${
-        past ? "border-neutral-200 bg-neutral-50" : "border-neutral-200 bg-white"
-      }`}
-    >
+    <article className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg font-bold leading-snug text-neutral-900">{card.title}</h3>
@@ -66,13 +53,9 @@ export function RecordCard({ card }: { card: RecordCardData }) {
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-3">
-        {card.figures.map((figure, i) => (
+        {card.figures.map((figure) => (
           <div key={figure.label}>
-            <p
-              className={`text-xl font-bold leading-none tabular-nums ${
-                i === 0 && past ? "text-neutral-800" : "text-neutral-900"
-              }`}
-            >
+            <p className="text-xl font-bold leading-none tabular-nums text-neutral-900">
               {figure.dateTime ? <time dateTime={figure.dateTime}>{figure.value}</time> : figure.value}
             </p>
             <p className="mt-1.5 text-xs uppercase tracking-wide text-neutral-600">{figure.label}</p>
@@ -81,7 +64,7 @@ export function RecordCard({ card }: { card: RecordCardData }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <CompareBar label="Our sale" price={card.price} percent={100} tone={past ? "ours-past" : "ours"} />
+        <CompareBar label="Our sale" price={card.price} percent={100} tone="ours" />
         <CompareBar label={comparison.label} price={comparison.price} percent={comparisonPercent} tone="prev" />
       </div>
 
@@ -89,13 +72,6 @@ export function RecordCard({ card }: { card: RecordCardData }) {
         <strong className="font-semibold text-neutral-900">{caption.lead}</strong>
         {caption.rest}
       </p>
-      {footnote && (
-        <p className="-mt-1 border-t border-dashed border-neutral-300 pt-3 text-sm leading-relaxed text-neutral-600">
-          {footnote.before}
-          {footnote.strong && <strong className="font-semibold text-neutral-800">{footnote.strong}</strong>}
-          {footnote.after}
-        </p>
-      )}
     </article>
   );
 }

@@ -1103,14 +1103,13 @@ export function hdbRecordPricesSchema() {
   const itemDescription = (r: HdbRecord) => {
     const ct = captionType(r);
     const base = `${r.flatType} at ${r.displayName}, sold by HomeUP for ${formatMoney(r.price)} (OTP ${formatMonth(r.otpMonth)}).`;
-    if (r.status === "tie") return `${base} Ties the highest ${ct} price in the block.`;
-    if (r.status === "overtaken" && r.overtakenBy) {
-      return `${base} Record at time of sale, overtaken ${formatMonth(r.overtakenBy.month)}.`;
+    if (r.status === "tie") {
+      return `${base} Matched the highest ${ct} resale price in the block when sold (HDB's record since ${r.comparablesSinceYear}).`;
     }
-    const prev = r.nextBest
-      ? `; previous best ${formatMoney(r.nextBest.price)} (${formatMonth(r.nextBest.month)})`
+    const prev = r.priorBest
+      ? `; previous best ${formatMoney(r.priorBest.price)} (${formatMonth(r.priorBest.month)})`
       : "";
-    return `${base} Highest ${ct} resale price in the block on HDB's record since ${r.comparablesSinceYear}${prev}.`;
+    return `${base} Highest ${ct} resale price in the block on HDB's record when sold, since ${r.comparablesSinceYear}${prev}.`;
   };
 
   return recordPricesSchema({
@@ -1118,7 +1117,7 @@ export function hdbRecordPricesSchema() {
     breadcrumbName: "HDB record prices",
     dataset: {
       name: `HomeUP HDB block record resale prices, ${SALES_YEAR}`,
-      description: `HDB flats sold by HomeUP in ${SALES_YEAR} that matched or beat the highest resale price for their flat type in their block, checked against HDB resale data from ${HDB_DATA_START_YEAR}.`,
+      description: `HDB flats sold by HomeUP in ${SALES_YEAR} that, when sold, matched or beat the highest resale price for their flat type in their block, checked against HDB resale data from ${HDB_DATA_START_YEAR}.`,
       dateModified: HDB_RECORD_DATA.asOf,
       temporalCoverage: `${HDB_DATA_START_YEAR}-01/${HDB_RECORD_DATA.dataThroughMonth}`,
       isBasedOn: HDB_RECORD_DATA.sources.hdb.url,
@@ -1142,7 +1141,7 @@ export function condoRecordPricesSchema() {
     breadcrumbName: "Condo record prices",
     dataset: {
       name: `HomeUP condo record prices, ${CONDO_SALES_YEAR}`,
-      description: `Condo units sold by HomeUP in ${CONDO_SALES_YEAR} that matched or beat the highest price on URA's transaction register for their exact size in their project.`,
+      description: `Condo units sold by HomeUP in ${CONDO_SALES_YEAR} that, when sold, matched or beat the highest price on URA's transaction register for their exact size in their project.`,
       dateModified: CONDO_RECORD_DATA.asOf,
       isBasedOn: CONDO_RECORD_DATA.sources.ura.url,
       variableMeasured: ["Transacted price", "Unit price ($ psf)", "Strata area", "Sale date"],

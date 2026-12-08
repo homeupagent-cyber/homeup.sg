@@ -4,6 +4,11 @@
  * that JSON file. Nothing in the page or its components should type a count, price or date
  * by hand.
  *
+ * Every figure describes the sale as it stood WHEN HomeUP SOLD IT: how many earlier resales of
+ * that flat type in the block it beat, and the best price before it. None of that changes
+ * later, so the page never goes stale between refreshes. The page deliberately does not say
+ * whether a record still stands today.
+ *
  * Import this module from server components only. Client components should receive what
  * they need as props, so the full JSON is not shipped to the browser.
  */
@@ -39,12 +44,15 @@ export interface HdbRecord {
   /** Optional "YYYY-MM": the month HDB registered the resale, when known. */
   registeredMonth?: string;
   status: HdbRecordStatus;
-  comparablesTotal: number;
+  /**
+   * Resales of this flat type in this block that HDB registered up to and including the month
+   * ours was registered (ours excluded). Same-month sales count against us.
+   */
   comparablesBeforeSale: number;
+  /** Year of the earliest of those resales. */
   comparablesSinceYear: number;
-  nextBest?: PricePoint;
-  priorBest?: PricePoint;
-  overtakenBy?: PricePoint;
+  /** The highest of those resales. For a tie, the earlier sale at the same price. */
+  priorBest: PricePoint;
 }
 
 export interface HdbRecordData {
@@ -61,7 +69,11 @@ export interface HdbRecordData {
 }
 
 export const HDB_RECORD_DATA = raw as HdbRecordData;
-export const HDB_RECORDS: HdbRecord[] = HDB_RECORD_DATA.records;
+
+/** Most earlier resales beaten first; the JSON's order breaks ties. */
+export const HDB_RECORDS: HdbRecord[] = [...HDB_RECORD_DATA.records].sort(
+  (a, b) => b.comparablesBeforeSale - a.comparablesBeforeSale,
+);
 
 export const HDB_RECORD_PRICES_PATH = "/sell/hdb-record-prices";
 
@@ -74,23 +86,15 @@ export const HDB_DATA_START_YEAR = 1990;
 
 export const ASOF_DISPLAY = formatDay(HDB_RECORD_DATA.asOf);
 
-function countStatus(...statuses: HdbRecordStatus[]): number {
-  return HDB_RECORDS.filter((r) => statuses.includes(r.status)).length;
-}
-
 export const HDB_RECORD_COUNTS = {
   total: HDB_RECORDS.length,
-  standing: countStatus("record", "tie"),
-  overtaken: countStatus("overtaken"),
-  ties: countStatus("tie"),
+  ties: HDB_RECORDS.filter((r) => r.status === "tie").length,
+  /** Earlier resales compared, added up across every record. */
+  earlierResales: HDB_RECORDS.reduce((sum, r) => sum + r.comparablesBeforeSale, 0),
 };
 
 /** The year the sales were made, taken from the latest OTP month in the data. */
 export const SALES_YEAR = Math.max(...HDB_RECORDS.map((r) => splitMonth(r.otpMonth)[0]));
-
-export function isStanding(record: HdbRecord): boolean {
-  return record.status === "record" || record.status === "tie";
-}
 
 // ---------------------------------------------------------------------------
 // Wording helpers (see the brief's "Card wording rules")
@@ -101,17 +105,8 @@ export function captionType(record: HdbRecord): string {
   return record.hdbFlatType === "EXECUTIVE" ? "executive" : record.flatType.toLowerCase();
 }
 
-/** "the only other 4-room resale" / "both other 4-room resales" / "all 131 other 4-room resales" */
-export function othersPhrase(record: HdbRecord): string {
-  const ct = captionType(record);
-  const n = record.comparablesTotal;
-  if (n === 1) return `the only other ${ct} resale`;
-  if (n === 2) return `both other ${ct} resales`;
-  return `all ${n} other ${ct} resales`;
-}
-
-/** "all 166 earlier executive resales" (with the same 1 and 2 cases as othersPhrase). */
-function earlierPhrase(record: HdbRecord): string {
+/** "the only earlier 4-room resale" / "both earlier 4-room resales" / "all 166 earlier executive resales" */
+export function earlierPhrase(record: HdbRecord): string {
   const ct = captionType(record);
   const n = record.comparablesBeforeSale;
   if (n === 1) return `the only earlier ${ct} resale`;
@@ -122,12 +117,8 @@ function earlierPhrase(record: HdbRecord): string {
 export type HdbRecordComparison = PricePoint & { label: string };
 
 function comparisonFor(record: HdbRecord): HdbRecordComparison {
-  if (record.status === "overtaken") {
-    if (!record.priorBest) throw new Error(`${record.id}: overtaken record needs priorBest`);
-    return { label: "Prior best", ...record.priorBest };
-  }
-  if (!record.nextBest) throw new Error(`${record.id}: record needs nextBest`);
-  return { label: record.status === "tie" ? "Also paid" : "Next best", ...record.nextBest };
+  if (!record.priorBest) throw new Error(`${record.id}: record needs priorBest`);
+  return { label: record.status === "tie" ? "Also paid" : "Previous best", ...record.priorBest };
 }
 
 export function buildCard(record: HdbRecord): RecordCardData {
@@ -151,46 +142,25 @@ export function buildCard(record: HdbRecord): RecordCardData {
   if (record.status === "tie") {
     return {
       ...shared,
-      filterGroup: "standing",
-      badge: { label: "Ties record", tone: "tie" },
+      badge: { label: "Matched record", tone: "tie" },
       caption: {
-        lead: `Ties the highest ${ct} price`,
-        rest: ` in this block: the same ${cmpPrice} was also paid in ${cmpMonth}. Based on ${othersPhrase(record)} here since ${record.comparablesSinceYear}, as of ${ASOF_DISPLAY}.`,
-      },
-    };
-  }
-
-  if (record.status === "overtaken") {
-    if (!record.overtakenBy) throw new Error(`${record.id}: overtaken record needs overtakenBy`);
-    const lead = earlierPhrase(record);
-    return {
-      ...shared,
-      filterGroup: "overtaken",
-      badge: { label: "Record at OTP", tone: "past" },
-      caption: {
-        lead: `Beat ${lead}`,
-        rest: ` in this block when HomeUP sold it. The prior best was ${cmpPrice} (${cmpMonth}).`,
-      },
-      footnote: {
-        before: `Overtaken in ${formatMonth(record.overtakenBy.month)} by a sale at ${formatMoney(record.overtakenBy.price)}, just `,
-        strong: formatMoney(record.overtakenBy.price - record.price),
-        after: " higher.",
+        lead: `Matched the highest ${ct} price`,
+        rest: ` in this block when HomeUP sold it: the same ${cmpPrice} was also paid in ${cmpMonth}. Based on ${earlierPhrase(record)} here since ${record.comparablesSinceYear}.`,
       },
     };
   }
 
   return {
     ...shared,
-    filterGroup: "standing",
-    badge: { label: "Record", tone: "record" },
+    badge: { label: "Record when sold", tone: "record" },
     caption: {
-      lead: `Highest ${ct} price in this block`,
-      rest: `, beating ${othersPhrase(record)} on HDB's record (since ${record.comparablesSinceYear}). The next best was ${cmpPrice} (${cmpMonth}).`,
+      lead: `Beat ${earlierPhrase(record)}`,
+      rest: ` in this block when HomeUP sold it (HDB's record since ${record.comparablesSinceYear}). The previous best was ${cmpPrice} (${cmpMonth}).`,
     },
   };
 }
 
-/** Cards in the JSON's order (still standing first, then overtaken). */
+/** Cards in the same order as HDB_RECORDS (most earlier resales beaten first). */
 export const HDB_RECORD_CARDS: RecordCardData[] = HDB_RECORDS.map(buildCard);
 
 // ---------------------------------------------------------------------------
@@ -198,11 +168,7 @@ export const HDB_RECORD_CARDS: RecordCardData[] = HDB_RECORDS.map(buildCard);
 // ---------------------------------------------------------------------------
 
 export function tableStatus(record: HdbRecord): string {
-  if (record.status === "tie") return "Ties record";
-  if (record.status === "overtaken" && record.overtakenBy) {
-    return `Record at OTP, overtaken ${formatMonth(record.overtakenBy.month)}`;
-  }
-  return "Record";
+  return record.status === "tie" ? "Matched record" : "Record when sold";
 }
 
 // ---------------------------------------------------------------------------
@@ -215,14 +181,14 @@ function firstByMax(list: HdbRecord[], score: (r: HdbRecord) => number): HdbReco
   return list.reduce<HdbRecord | undefined>((best, r) => (!best || score(r) > score(best) ? r : best), undefined);
 }
 
-/** Highest-priced record that still stands outright (1F Cantonment Road today). */
+/** Highest-priced outright record (1F Cantonment Road in the December 2026 data). */
 export const PRICIEST_RECORD = firstByMax(outrightRecords, (r) => r.price);
 
 /**
- * Longest-standing record broken: the record with the most other resales in its block.
- * Only outright records are considered, so "sold it for more than any of the others" stays true.
+ * Longest-standing record broken: the outright record that beat the most earlier resales in its
+ * block. Ties are left out, so "sold it for more than any of the earlier ones" is true.
  */
-export const LONGEST_STANDING_RECORD = firstByMax(outrightRecords, (r) => r.comparablesTotal);
+export const LONGEST_STANDING_RECORD = firstByMax(outrightRecords, (r) => r.comparablesBeforeSale);
 
 // ---------------------------------------------------------------------------
 // FAQ (visible text and FAQPage structured data use these exact strings)
@@ -240,45 +206,41 @@ function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-function recordFaq(record: HdbRecord, withNextBest: boolean): HdbFaq {
-  const ct = captionType(record);
+function recordFaq(record: HdbRecord): HdbFaq {
   const registered = record.registeredMonth
     ? `, registered with HDB in ${formatMonthLong(record.registeredMonth)}`
     : "";
-  const nextBest =
-    withNextBest && record.nextBest
-      ? `; the next best was ${formatMoney(record.nextBest.price)} in ${formatMonthLong(record.nextBest.month)}`
-      : "";
   return {
-    q: `What is the highest ${ct} resale price at ${record.displayName}?`,
+    q: `What record did HomeUP set for ${flatPhrase(record)} at ${record.displayName}?`,
     a:
-      `${formatMoney(record.price)}, for ${flatPhrase(record)} on ${lowerFirst(record.storeyRange)}, ` +
-      `sold by HomeUP (OTP ${formatMonthLong(record.otpMonth)}${registered}). ` +
-      `It beat ${othersPhrase(record)} in the block since ${record.comparablesSinceYear}${nextBest}, as of ${ASOF_DISPLAY}.`,
+      `HomeUP sold ${flatPhrase(record)} on ${lowerFirst(record.storeyRange)} there for ${formatMoney(record.price)} ` +
+      `(OTP ${formatMonthLong(record.otpMonth)}${registered}). ` +
+      `When it sold, that beat ${earlierPhrase(record)} in the block since ${record.comparablesSinceYear}; ` +
+      `the previous best was ${formatMoney(record.priorBest.price)} in ${formatMonthLong(record.priorBest.month)}.`,
   };
 }
 
 function buildFaqs(): HdbFaq[] {
-  const { total, standing } = HDB_RECORD_COUNTS;
+  const { total } = HDB_RECORD_COUNTS;
   const faqs: HdbFaq[] = [
     {
       q: "Can a fixed-fee agent sell an HDB flat at a record price?",
-      a: `Yes. In ${SALES_YEAR}, ${total} HDB flats sold by HomeUP, a team of fixed-fee property agents, matched or beat the highest resale price ever recorded for their flat type in their block at the time of sale, checked against HDB's resale data back to ${HDB_DATA_START_YEAR}. As of ${ASOF_DISPLAY}, ${standing} of them still hold the record.`,
+      a: `Yes. In ${SALES_YEAR}, ${total} HDB flats sold by HomeUP, a team of fixed-fee property agents, matched or beat the highest resale price ever recorded for their flat type in their block at the time of sale, checked against HDB's resale data back to ${HDB_DATA_START_YEAR}.`,
     },
   ];
 
-  // Record questions are picked by rule, so a refresh never leaves an untrue "highest price" question:
-  // the priciest outright record, then the two outright records that beat the most other resales.
-  if (PRICIEST_RECORD) faqs.push(recordFaq(PRICIEST_RECORD, false));
+  // Record questions are picked by rule: the priciest outright record, then the two outright
+  // records that beat the most earlier resales.
+  if (PRICIEST_RECORD) faqs.push(recordFaq(PRICIEST_RECORD));
   outrightRecords
     .filter((r) => r !== PRICIEST_RECORD)
-    .sort((a, b) => b.comparablesTotal - a.comparablesTotal)
+    .sort((a, b) => b.comparablesBeforeSale - a.comparablesBeforeSale)
     .slice(0, 2)
-    .forEach((r) => faqs.push(recordFaq(r, true)));
+    .forEach((r) => faqs.push(recordFaq(r)));
 
   faqs.push({
     q: "How does HomeUP check that a sale is a block record?",
-    a: `Each sale is compared with every resale of the same flat type in the same block that HDB has published on data.gov.sg, from January ${HDB_DATA_START_YEAR} onwards. A sale counts as a record only if no resale registered up to and including the same month was priced higher. Sales registered in the same month count against us.`,
+    a: `Each sale is compared with every resale of the same flat type in the same block that HDB has published on data.gov.sg, from January ${HDB_DATA_START_YEAR} onwards. A sale counts as a record only if no resale registered up to and including the same month was priced higher. Sales registered in the same month count against us. Sales after ours are not counted, so a record here means the highest price at the time we sold.`,
   });
   return faqs;
 }
@@ -291,7 +253,7 @@ export const HDB_RECORD_FAQS: HdbFaq[] = buildFaqs();
 
 export const HDB_RECORD_META = {
   title: `HDB Record Resale Prices ${SALES_YEAR} | HomeUP`,
-  description: `${HDB_RECORD_COUNTS.total} HDB flats sold by HomeUP in ${SALES_YEAR} matched or beat the highest resale price for their flat type in their block, checked against HDB resale data back to ${HDB_DATA_START_YEAR}. Updated ${ASOF_DISPLAY}.`,
+  description: `${HDB_RECORD_COUNTS.total} HDB flats sold by HomeUP in ${SALES_YEAR} matched or beat the highest resale price for their flat type in their block when sold, checked against HDB resale data back to ${HDB_DATA_START_YEAR}. Updated ${ASOF_DISPLAY}.`,
 };
 
 /** "See the 26 HDB block record prices we set in 2026" */

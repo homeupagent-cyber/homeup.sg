@@ -70,7 +70,12 @@ export function numberInWords(n: number): string {
 // Card shape rendered by components/sections/record-prices/RecordCard.tsx
 // ---------------------------------------------------------------------------
 
-export type RecordStatus = "record" | "tie" | "overtaken";
+/**
+ * Where a sale stood when HomeUP sold it: "record" beat every earlier comparable sale, "tie"
+ * matched the highest one. The pages never say whether a record still stands today: later
+ * sales keep coming, and a static page cannot keep up with them.
+ */
+export type RecordStatus = "record" | "tie";
 
 export interface PricePoint {
   price: number;
@@ -89,8 +94,7 @@ export interface RecordCardData {
   id: string;
   title: string;
   subtitle: string;
-  filterGroup: "standing" | "overtaken";
-  badge: { label: string; tone: "record" | "tie" | "past" };
+  badge: { label: string; tone: RecordStatus };
   /** Our sale price, for the "Our sale" bar. */
   price: number;
   /** Figures under the header: the first is the sold price. */
@@ -99,8 +103,6 @@ export interface RecordCardData {
   /** Comparison price as a percentage of our price, for the bar width. */
   comparisonPercent: number;
   caption: { lead: string; rest: string };
-  /** The "Overtaken in ..." line on overtaken cards. `strong` is shown in bold between the two parts. */
-  footnote?: { before: string; strong?: string; after?: string };
 }
 
 /** Comparison price ÷ our price, as a whole percentage (never over 100). */

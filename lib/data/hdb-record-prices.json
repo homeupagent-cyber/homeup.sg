@@ -20,11 +20,11 @@
       "storeyRange": "Level 4 to 6",
       "price": 450000,
       "otpMonth": "2026-07",
+      "registeredMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 195,
       "comparablesBeforeSale": 195,
       "comparablesSinceYear": 1990,
-      "nextBest": {
+      "priorBest": {
         "price": 433000,
         "month": "2024-10"
       }
@@ -39,11 +39,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 635000,
       "otpMonth": "2026-10",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 131,
       "comparablesBeforeSale": 131,
       "comparablesSinceYear": 1990,
-      "nextBest": {
+      "priorBest": {
         "price": 615000,
         "month": "2023-11"
       }
@@ -58,11 +58,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 588888,
       "otpMonth": "2026-05",
+      "registeredMonth": "2026-07",
       "status": "record",
-      "comparablesTotal": 131,
       "comparablesBeforeSale": 130,
       "comparablesSinceYear": 1991,
-      "nextBest": {
+      "priorBest": {
         "price": 585000,
         "month": "2025-08"
       }
@@ -77,11 +77,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 770000,
       "otpMonth": "2026-09",
+      "registeredMonth": "2026-10",
       "status": "record",
-      "comparablesTotal": 126,
       "comparablesBeforeSale": 126,
       "comparablesSinceYear": 1990,
-      "nextBest": {
+      "priorBest": {
         "price": 765000,
         "month": "2024-12"
       }
@@ -96,11 +96,11 @@
       "storeyRange": "Level 4 to 6",
       "price": 910000,
       "otpMonth": "2026-08",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 123,
       "comparablesBeforeSale": 123,
       "comparablesSinceYear": 1991,
-      "nextBest": {
+      "priorBest": {
         "price": 828000,
         "month": "2025-06"
       }
@@ -115,11 +115,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 990000,
       "otpMonth": "2026-07",
+      "registeredMonth": "2026-09",
       "status": "tie",
-      "comparablesTotal": 121,
       "comparablesBeforeSale": 121,
       "comparablesSinceYear": 1990,
-      "nextBest": {
+      "priorBest": {
         "price": 990000,
         "month": "2026-02"
       }
@@ -134,11 +134,11 @@
       "storeyRange": "Level 7 to 9",
       "price": 880000,
       "otpMonth": "2026-09",
+      "registeredMonth": "2026-10",
       "status": "record",
-      "comparablesTotal": 84,
       "comparablesBeforeSale": 83,
       "comparablesSinceYear": 1996,
-      "nextBest": {
+      "priorBest": {
         "price": 873000,
         "month": "2026-02"
       }
@@ -153,11 +153,11 @@
       "storeyRange": "Level 1 to 3",
       "price": 655000,
       "otpMonth": "2026-04",
+      "registeredMonth": "2026-05",
       "status": "record",
-      "comparablesTotal": 63,
       "comparablesBeforeSale": 63,
       "comparablesSinceYear": 1990,
-      "nextBest": {
+      "priorBest": {
         "price": 605000,
         "month": "2024-01"
       }
@@ -172,11 +172,11 @@
       "storeyRange": "Level 4 to 6",
       "price": 1021888,
       "otpMonth": "2026-09",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 57,
       "comparablesBeforeSale": 57,
       "comparablesSinceYear": 2002,
-      "nextBest": {
+      "priorBest": {
         "price": 990000,
         "month": "2026-09"
       }
@@ -191,11 +191,11 @@
       "storeyRange": "Level 4 to 6",
       "price": 780000,
       "otpMonth": "2026-08",
+      "registeredMonth": "2026-09",
       "status": "record",
-      "comparablesTotal": 43,
       "comparablesBeforeSale": 43,
       "comparablesSinceYear": 1999,
-      "nextBest": {
+      "priorBest": {
         "price": 735000,
         "month": "2025-08"
       }
@@ -210,11 +210,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 720000,
       "otpMonth": "2026-09",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 40,
       "comparablesBeforeSale": 40,
       "comparablesSinceYear": 2019,
-      "nextBest": {
+      "priorBest": {
         "price": 710000,
         "month": "2026-09"
       }
@@ -229,11 +229,11 @@
       "storeyRange": "Level 13 to 15",
       "price": 640000,
       "otpMonth": "2026-06",
+      "registeredMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 39,
       "comparablesBeforeSale": 39,
       "comparablesSinceYear": 2002,
-      "nextBest": {
+      "priorBest": {
         "price": 630000,
         "month": "2025-08"
       }
@@ -248,11 +248,11 @@
       "storeyRange": "Level 13 to 15",
       "price": 526000,
       "otpMonth": "2026-04",
+      "registeredMonth": "2026-06",
       "status": "record",
-      "comparablesTotal": 36,
       "comparablesBeforeSale": 35,
       "comparablesSinceYear": 2016,
-      "nextBest": {
+      "priorBest": {
         "price": 525000,
         "month": "2025-03"
       }
@@ -267,11 +267,11 @@
       "storeyRange": "Level 19 to 21",
       "price": 1555000,
       "otpMonth": "2026-04",
+      "registeredMonth": "2026-06",
       "status": "record",
-      "comparablesTotal": 28,
       "comparablesBeforeSale": 28,
       "comparablesSinceYear": 2015,
-      "nextBest": {
+      "priorBest": {
         "price": 1540000,
         "month": "2024-10"
       }
@@ -286,13 +286,13 @@
       "storeyRange": "Level 7 to 9",
       "price": 638000,
       "otpMonth": "2026-04",
+      "registeredMonth": "2026-05",
       "status": "record",
-      "comparablesTotal": 23,
       "comparablesBeforeSale": 22,
       "comparablesSinceYear": 2021,
-      "nextBest": {
-        "price": 635000,
-        "month": "2026-08"
+      "priorBest": {
+        "price": 575000,
+        "month": "2025-07"
       }
     },
     {
@@ -305,11 +305,11 @@
       "storeyRange": "Level 13 to 15",
       "price": 745000,
       "otpMonth": "2026-07",
+      "registeredMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 15,
       "comparablesBeforeSale": 15,
       "comparablesSinceYear": 2021,
-      "nextBest": {
+      "priorBest": {
         "price": 668888,
         "month": "2024-06"
       }
@@ -324,11 +324,11 @@
       "storeyRange": "Level 34 to 36",
       "price": 1520000,
       "otpMonth": "2026-04",
+      "registeredMonth": "2026-06",
       "status": "record",
-      "comparablesTotal": 15,
       "comparablesBeforeSale": 15,
       "comparablesSinceYear": 2020,
-      "nextBest": {
+      "priorBest": {
         "price": 1400000,
         "month": "2025-01"
       }
@@ -343,11 +343,11 @@
       "storeyRange": "Level 16 to 18",
       "price": 918000,
       "otpMonth": "2026-10",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 15,
       "comparablesBeforeSale": 15,
       "comparablesSinceYear": 2021,
-      "nextBest": {
+      "priorBest": {
         "price": 808000,
         "month": "2025-01"
       }
@@ -362,11 +362,11 @@
       "storeyRange": "Level 13 to 15",
       "price": 1205000,
       "otpMonth": "2026-08",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 9,
       "comparablesBeforeSale": 9,
       "comparablesSinceYear": 2026,
-      "nextBest": {
+      "priorBest": {
         "price": 1160000,
         "month": "2026-11"
       }
@@ -381,11 +381,11 @@
       "storeyRange": "Level 7 to 9",
       "price": 505000,
       "otpMonth": "2026-07",
+      "registeredMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 8,
       "comparablesBeforeSale": 8,
       "comparablesSinceYear": 2019,
-      "nextBest": {
+      "priorBest": {
         "price": 497000,
         "month": "2025-04"
       }
@@ -400,11 +400,11 @@
       "storeyRange": "Level 13 to 15",
       "price": 962500,
       "otpMonth": "2026-06",
+      "registeredMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 8,
       "comparablesBeforeSale": 8,
       "comparablesSinceYear": 2025,
-      "nextBest": {
+      "priorBest": {
         "price": 950000,
         "month": "2026-03"
       }
@@ -419,11 +419,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 848000,
       "otpMonth": "2026-06",
+      "registeredMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 2,
       "comparablesBeforeSale": 2,
       "comparablesSinceYear": 2013,
-      "nextBest": {
+      "priorBest": {
         "price": 545000,
         "month": "2020-07"
       }
@@ -438,11 +438,11 @@
       "storeyRange": "Level 7 to 9",
       "price": 706888,
       "otpMonth": "2026-02",
+      "registeredMonth": "2026-03",
       "status": "record",
-      "comparablesTotal": 2,
       "comparablesBeforeSale": 2,
       "comparablesSinceYear": 2001,
-      "nextBest": {
+      "priorBest": {
         "price": 328000,
         "month": "2001-07"
       }
@@ -457,11 +457,11 @@
       "storeyRange": "Level 10 to 12",
       "price": 985000,
       "otpMonth": "2026-09",
+      "registeredMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 2,
       "comparablesBeforeSale": 2,
       "comparablesSinceYear": 2026,
-      "nextBest": {
+      "priorBest": {
         "price": 965000,
         "month": "2026-11"
       }
@@ -476,17 +476,13 @@
       "storeyRange": "Level 4 to 6",
       "price": 849000,
       "otpMonth": "2026-07",
-      "status": "overtaken",
-      "comparablesTotal": 167,
+      "registeredMonth": "2026-09",
+      "status": "record",
       "comparablesBeforeSale": 166,
       "comparablesSinceYear": 1990,
       "priorBest": {
         "price": 840000,
         "month": "2025-11"
-      },
-      "overtakenBy": {
-        "price": 870888,
-        "month": "2026-11"
       }
     },
     {
@@ -499,17 +495,13 @@
       "storeyRange": "Level 10 to 12",
       "price": 568000,
       "otpMonth": "2026-06",
-      "status": "overtaken",
-      "comparablesTotal": 14,
+      "registeredMonth": "2026-07",
+      "status": "record",
       "comparablesBeforeSale": 13,
       "comparablesSinceYear": 2009,
       "priorBest": {
         "price": 510000,
         "month": "2013-03"
-      },
-      "overtakenBy": {
-        "price": 568888,
-        "month": "2026-11"
       }
     }
   ]

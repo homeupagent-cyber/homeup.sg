@@ -26,18 +26,19 @@ import {
   LONGEST_STANDING_RECORD,
   PRICIEST_RECORD,
   SALES_YEAR,
-  captionType,
+  earlierPhrase,
   formatMoney,
   formatMonth,
   formatMonthLong,
-  numberInWords,
   tableStatus,
 } from "@/lib/data/hdb-record-prices";
 
 /**
  * Server component by design. Every record card, the summary table and every FAQ answer must be
- * in the server-rendered HTML (many AI crawlers do not run JavaScript). The only client piece is
- * RecordFilters, which shows or hides cards that are already here.
+ * in the server-rendered HTML (many AI crawlers do not run JavaScript).
+ *
+ * Every claim is about the moment of sale. The page never says a record "still stands": later
+ * sales keep coming and the page is only refreshed now and then.
  *
  * The layout pieces are shared with the condo record prices page
  * (components/sections/record-prices/), so the two pages look the same.
@@ -51,13 +52,13 @@ const TABLE_COLUMNS = [
   { label: "OTP" },
   { label: "Previous best", numeric: true },
   { label: "When" },
-  { label: "Resales compared", numeric: true },
+  { label: "Earlier resales", numeric: true },
   { label: "Since" },
   { label: "Status" },
 ];
 
 export function HdbRecordPricesContent() {
-  const { total, standing, overtaken, ties } = HDB_RECORD_COUNTS;
+  const { total, ties, earlierResales } = HDB_RECORD_COUNTS;
   const asOfIso = HDB_RECORD_DATA.asOf;
   const hdbSource = HDB_RECORD_DATA.sources.hdb;
   const asOf = <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>;
@@ -76,14 +77,18 @@ export function HdbRecordPricesContent() {
         }
         sub={
           <>
-            Each one matched or beat the highest price ever paid for that flat type in that block,
-            checked against every resale HDB has published since {HDB_DATA_START_YEAR}.{" "}
-            {numberInWords(standing)} of them still held the top spot as of {asOf}.
+            When we sold it, each one matched or beat the highest price ever paid for that flat type
+            in that block, checked against every resale HDB has published since{" "}
+            {HDB_DATA_START_YEAR}. Prices move, so later sales may since have gone higher.
           </>
         }
         stats={[
           { value: total, label: "Block record prices", sub: "highest for the flat type when sold" },
-          { value: standing, label: "Still the record", sub: <>no higher sale as of {asOf}</> },
+          {
+            value: earlierResales.toLocaleString("en-US"),
+            label: "Earlier resales beaten or matched",
+            sub: "same flat type, same block, before each sale",
+          },
           { value: HDB_DATA_START_YEAR, label: "Checked back to", sub: "HDB's full resale history" },
         ]}
         crossLink={{ href: CONDO_RECORD_PRICES_PATH, label: "Condo record prices" }}
@@ -94,16 +99,16 @@ export function HdbRecordPricesContent() {
         id="h-records"
         tone="muted"
         title="The record breakers"
-        aside="Still standing first, then by how many other resales each one beat"
+        aside="By how many earlier resales each one beat"
         intro={
           <>
             When HomeUP sold each of these, it matched or beat every resale price HDB had on record
-            for that flat type in that block, going back as far as {HDB_DATA_START_YEAR}. The ones
-            that have since been overtaken say by how much and when. Status is as of {asOf}.
+            for that flat type in that block, going back as far as {HDB_DATA_START_YEAR}. Each card
+            shows where the sale stood at that moment.
           </>
         }
       >
-        <RecordCardGrid cards={HDB_RECORD_CARDS} counts={{ all: total, standing, overtaken }} />
+        <RecordCardGrid cards={HDB_RECORD_CARDS} />
       </RecordSection>
 
       {/* 3. Summary table */}
@@ -111,11 +116,10 @@ export function HdbRecordPricesContent() {
         id="h-table"
         tone="white"
         title={`All ${total} records at a glance`}
-        aside={<>As of {asOf}</>}
         intro={
           <>
-            Prices are as transacted. &quot;Previous best&quot; is the highest other resale of the
-            same flat type in the same block on HDB&apos;s record.
+            Prices are as transacted. &quot;Previous best&quot; is the highest resale of the same flat
+            type in the same block on HDB&apos;s record before ours.
           </>
         }
       >
@@ -125,7 +129,7 @@ export function HdbRecordPricesContent() {
           minWidth="min-w-[760px]"
         >
           {HDB_RECORDS.map((r) => {
-            const prev = r.status === "overtaken" ? r.priorBest : r.nextBest;
+            const prev = r.priorBest;
             return (
               <tr key={r.id} className={TR}>
                 <th scope="row" className={TH_ROW}>
@@ -137,7 +141,7 @@ export function HdbRecordPricesContent() {
                 <td className={`whitespace-nowrap ${TD}`}>{formatMonth(r.otpMonth)}</td>
                 <td className={TD_NUM}>{prev ? formatMoney(prev.price) : ""}</td>
                 <td className={`whitespace-nowrap ${TD}`}>{prev ? formatMonth(prev.month) : ""}</td>
-                <td className={TD_NUM}>{r.comparablesTotal}</td>
+                <td className={TD_NUM}>{r.comparablesBeforeSale}</td>
                 <td className={TD}>{r.comparablesSinceYear}</td>
                 <td className={TD}>{tableStatus(r)}</td>
               </tr>
@@ -166,16 +170,16 @@ export function HdbRecordPricesContent() {
           </HighlightCard>
           {LONGEST_STANDING_RECORD && (
             <HighlightCard
-              kicker="Longest-standing record broken"
-              value={`${LONGEST_STANDING_RECORD.comparablesTotal} sales`}
+              kicker="Most resales beaten"
+              value={`${LONGEST_STANDING_RECORD.comparablesBeforeSale} sales`}
             >
               <strong className="font-semibold text-neutral-900">
                 {LONGEST_STANDING_RECORD.displayName}
               </strong>
-              , {LONGEST_STANDING_RECORD.flatType}. HomeUP sold it for more than any of the{" "}
-              {LONGEST_STANDING_RECORD.comparablesTotal} other {captionType(LONGEST_STANDING_RECORD)}{" "}
-              flats resold in the block since {LONGEST_STANDING_RECORD.comparablesSinceYear}, as of{" "}
-              {asOf}.
+              , {LONGEST_STANDING_RECORD.flatType}. With an OTP in{" "}
+              {formatMonth(LONGEST_STANDING_RECORD.otpMonth)}, HomeUP sold it for more than{" "}
+              {earlierPhrase(LONGEST_STANDING_RECORD)} in the block since{" "}
+              {LONGEST_STANDING_RECORD.comparablesSinceYear}.
             </HighlightCard>
           )}
         </HighlightGrid>
@@ -208,11 +212,15 @@ export function HdbRecordPricesContent() {
           registered in the same month as ours are treated as earlier, so they count against us.
         </li>
         <li>
-          &quot;Still standing&quot; means no resale since has gone higher, as of the date below.
-          Where another sale was registered at exactly the same price, we call it a tie, not an
-          outright record.
-          {ties > 0 && ` That's the case for ${ties} of the ${standing} still standing.`}
+          Resales registered after ours are not compared, so a later sale may since have gone
+          higher. This page shows where each sale stood when we sold it and does not track that.
         </li>
+        <li>
+          Where an earlier sale was registered at exactly the same price, we say ours matched the
+          record rather than beat it.
+          {ties > 0 && ` That's the case for ${ties} of the ${total}.`}
+        </li>
+        <li>Figures were checked against HDB&apos;s published data on {asOf}.</li>
         <li>
           Dates: our dates are the month of the Option to Purchase. HDB dates resales by
           registration month (by approval month before March 2012), which is usually one to two

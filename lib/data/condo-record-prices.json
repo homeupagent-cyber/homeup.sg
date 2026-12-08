@@ -1,6 +1,6 @@
 {
-  "asOf": "2026-11-26",
-  "registerWindow": "URA's register covers the last 60 months (from November 2021 as of the check date)",
+  "asOf": "2026-12-09",
+  "registerWindow": "URA's register covers the last 60 months (from December 2021 as of the check date)",
   "sources": {
     "ura": {
       "name": "URA Private Residential Property Transactions e-service",
@@ -18,11 +18,27 @@
       "psf": 1404,
       "saleMonth": "2026-01",
       "status": "record",
-      "comparablesTotal": 43,
+      "comparablesBeforeSale": 41,
       "comparablesSinceMonth": "2021-12",
-      "nextBest": {
+      "priorBest": {
         "price": 1088888,
         "month": "2025-01"
+      }
+    },
+    {
+      "id": "esparina-residences-1001",
+      "project": "Esparina Residences",
+      "street": "Compassvale Bow",
+      "sizeSqft": 1001,
+      "price": 1850000,
+      "psf": 1848,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 41,
+      "comparablesSinceMonth": "2022-02",
+      "priorBest": {
+        "price": 1808000,
+        "month": "2025-07"
       }
     },
     {
@@ -34,11 +50,11 @@
       "psf": 1740,
       "saleMonth": "2026-03",
       "status": "record",
-      "comparablesTotal": 31,
+      "comparablesBeforeSale": 29,
       "comparablesSinceMonth": "2021-12",
-      "nextBest": {
-        "price": 1310088,
-        "month": "2026-06"
+      "priorBest": {
+        "price": 1300000,
+        "month": "2026-02"
       }
     },
     {
@@ -50,9 +66,9 @@
       "psf": 1623,
       "saleMonth": "2026-11",
       "status": "record",
-      "comparablesTotal": 26,
+      "comparablesBeforeSale": 26,
       "comparablesSinceMonth": "2021-12",
-      "nextBest": {
+      "priorBest": {
         "price": 1460000,
         "month": "2026-08"
       }
@@ -66,12 +82,28 @@
       "psf": 1345,
       "saleMonth": "2026-10",
       "status": "tie",
-      "comparablesTotal": 18,
+      "comparablesBeforeSale": 16,
       "comparablesSinceMonth": "2022-07",
       "tiedWith": {
         "price": 840000,
         "month": "2025-02",
         "note": "two sales"
+      }
+    },
+    {
+      "id": "treasure-at-tampines-1324",
+      "project": "Treasure at Tampines",
+      "street": "Tampines Lane",
+      "sizeSqft": 1324,
+      "price": 2680000,
+      "psf": 2024,
+      "saleMonth": "2026-05",
+      "status": "record",
+      "comparablesBeforeSale": 16,
+      "comparablesSinceMonth": "2022-01",
+      "priorBest": {
+        "price": 2650000,
+        "month": "2026-04"
       }
     },
     {
@@ -83,9 +115,9 @@
       "psf": 1438,
       "saleMonth": "2026-02",
       "status": "record",
-      "comparablesTotal": 16,
+      "comparablesBeforeSale": 15,
       "comparablesSinceMonth": "2022-03",
-      "nextBest": {
+      "priorBest": {
         "price": 1042000,
         "month": "2025-07"
       }
@@ -99,9 +131,9 @@
       "psf": 1811,
       "saleMonth": "2026-10",
       "status": "record",
-      "comparablesTotal": 15,
-      "comparablesSinceMonth": "2021-11",
-      "nextBest": {
+      "comparablesBeforeSale": 14,
+      "comparablesSinceMonth": "2022-06",
+      "priorBest": {
         "price": 1870000,
         "month": "2026-02"
       }
@@ -115,9 +147,9 @@
       "psf": 1533,
       "saleMonth": "2026-07",
       "status": "record",
-      "comparablesTotal": 12,
-      "comparablesSinceMonth": "2021-12",
-      "nextBest": {
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-02",
+      "priorBest": {
         "price": 1600000,
         "month": "2024-12"
       }
@@ -131,9 +163,9 @@
       "psf": 1560,
       "saleMonth": "2026-10",
       "status": "record",
-      "comparablesTotal": 11,
+      "comparablesBeforeSale": 11,
       "comparablesSinceMonth": "2022-03",
-      "nextBest": {
+      "priorBest": {
         "price": 1710000,
         "month": "2026-02"
       }
@@ -147,9 +179,9 @@
       "psf": 2269,
       "saleMonth": "2026-07",
       "status": "record",
-      "comparablesTotal": 11,
+      "comparablesBeforeSale": 11,
       "comparablesSinceMonth": "2021-12",
-      "nextBest": {
+      "priorBest": {
         "price": 1700000,
         "month": "2026-04"
       }
@@ -163,11 +195,59 @@
       "psf": 1598,
       "saleMonth": "2026-07",
       "status": "record",
-      "comparablesTotal": 11,
+      "comparablesBeforeSale": 11,
       "comparablesSinceMonth": "2022-02",
-      "nextBest": {
+      "priorBest": {
         "price": 1770000,
         "month": "2026-01"
+      }
+    },
+    {
+      "id": "signature-park-1399",
+      "project": "Signature Park",
+      "street": "Toh Tuck Road",
+      "sizeSqft": 1399,
+      "price": 2590000,
+      "psf": 1851,
+      "saleMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-10",
+      "priorBest": {
+        "price": 2580000,
+        "month": "2025-11"
+      }
+    },
+    {
+      "id": "bishan-loft-1378",
+      "project": "Bishan Loft",
+      "street": "Bishan Street 11",
+      "sizeSqft": 1378,
+      "price": 2480000,
+      "psf": 1800,
+      "saleMonth": "2026-04",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-01",
+      "priorBest": {
+        "price": 2425500,
+        "month": "2025-12"
+      }
+    },
+    {
+      "id": "the-trilinq-1356",
+      "project": "The Trilinq",
+      "street": "Jalan Lempeng",
+      "sizeSqft": 1356,
+      "price": 2360000,
+      "psf": 1740,
+      "saleMonth": "2026-02",
+      "status": "record",
+      "comparablesBeforeSale": 9,
+      "comparablesSinceMonth": "2022-03",
+      "priorBest": {
+        "price": 2350000,
+        "month": "2024-10"
       }
     },
     {
@@ -179,7 +259,7 @@
       "psf": 1179,
       "saleMonth": "2026-05",
       "status": "tie",
-      "comparablesTotal": 9,
+      "comparablesBeforeSale": 8,
       "comparablesSinceMonth": "2021-12",
       "tiedWith": {
         "price": 1650000,
@@ -195,9 +275,9 @@
       "psf": 1976,
       "saleMonth": "2026-07",
       "status": "record",
-      "comparablesTotal": 8,
+      "comparablesBeforeSale": 8,
       "comparablesSinceMonth": "2022-01",
-      "nextBest": {
+      "priorBest": {
         "price": 2670000,
         "month": "2025-12"
       }
@@ -211,9 +291,9 @@
       "psf": 2058,
       "saleMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 6,
+      "comparablesBeforeSale": 6,
       "comparablesSinceMonth": "2022-10",
-      "nextBest": {
+      "priorBest": {
         "price": 3250000,
         "month": "2025-07"
       }
@@ -227,11 +307,27 @@
       "psf": 1774,
       "saleMonth": "2026-05",
       "status": "record",
-      "comparablesTotal": 5,
+      "comparablesBeforeSale": 5,
       "comparablesSinceMonth": "2022-06",
-      "nextBest": {
+      "priorBest": {
         "price": 1858888,
         "month": "2024-11"
+      }
+    },
+    {
+      "id": "eastern-lagoon-1378",
+      "project": "Eastern Lagoon",
+      "street": "Upper East Coast Road",
+      "sizeSqft": 1378,
+      "price": 2380000,
+      "psf": 1727,
+      "saleMonth": "2026-01",
+      "status": "record",
+      "comparablesBeforeSale": 5,
+      "comparablesSinceMonth": "2022-10",
+      "priorBest": {
+        "price": 2280000,
+        "month": "2025-04"
       }
     },
     {
@@ -243,9 +339,9 @@
       "psf": 1420,
       "saleMonth": "2026-04",
       "status": "record",
-      "comparablesTotal": 4,
+      "comparablesBeforeSale": 4,
       "comparablesSinceMonth": "2022-11",
-      "nextBest": {
+      "priorBest": {
         "price": 1800000,
         "month": "2024-07"
       }
@@ -259,9 +355,9 @@
       "psf": 1727,
       "saleMonth": "2026-07",
       "status": "record",
-      "comparablesTotal": 4,
+      "comparablesBeforeSale": 4,
       "comparablesSinceMonth": "2022-08",
-      "nextBest": {
+      "priorBest": {
         "price": 1405000,
         "month": "2024-03"
       }
@@ -275,9 +371,9 @@
       "psf": 2365,
       "saleMonth": "2026-03",
       "status": "record",
-      "comparablesTotal": 2,
+      "comparablesBeforeSale": 2,
       "comparablesSinceMonth": "2022-07",
-      "nextBest": {
+      "priorBest": {
         "price": 2700000,
         "month": "2024-12"
       }
@@ -291,9 +387,9 @@
       "psf": 2025,
       "saleMonth": "2026-02",
       "status": "record",
-      "comparablesTotal": 1,
+      "comparablesBeforeSale": 1,
       "comparablesSinceMonth": "2022-08",
-      "nextBest": {
+      "priorBest": {
         "price": 2709888,
         "month": "2022-08"
       }
@@ -307,147 +403,11 @@
       "psf": 1289,
       "saleMonth": "2026-08",
       "status": "record",
-      "comparablesTotal": 1,
+      "comparablesBeforeSale": 1,
       "comparablesSinceMonth": "2023-03",
-      "nextBest": {
+      "priorBest": {
         "price": 1260000,
         "month": "2023-03"
-      }
-    },
-    {
-      "id": "thomson-grove-2896",
-      "project": "Thomson Grove",
-      "street": "Yio Chu Kang Road",
-      "sizeSqft": 2896,
-      "price": 4180000,
-      "psf": 1444,
-      "saleMonth": "2026-02",
-      "status": "record",
-      "comparablesTotal": 1,
-      "comparablesSinceMonth": "2026-02",
-      "nextBest": {
-        "price": 4138000,
-        "month": "2026-05"
-      }
-    },
-    {
-      "id": "esparina-residences-1001",
-      "project": "Esparina Residences",
-      "street": "Compassvale Bow",
-      "sizeSqft": 1001,
-      "price": 1850000,
-      "psf": 1848,
-      "saleMonth": "2026-07",
-      "status": "overtaken",
-      "comparablesBeforeSale": 41,
-      "priorBest": {
-        "price": 1808000,
-        "month": "2025-07"
-      },
-      "overtakenBy": {
-        "price": 1865000,
-        "psf": 1863,
-        "month": "2026-08"
-      }
-    },
-    {
-      "id": "treasure-at-tampines-1324",
-      "project": "Treasure at Tampines",
-      "street": "Tampines Lane",
-      "sizeSqft": 1324,
-      "price": 2680000,
-      "psf": 2024,
-      "saleMonth": "2026-05",
-      "status": "overtaken",
-      "comparablesBeforeSale": 19,
-      "priorBest": {
-        "price": 2650000,
-        "month": "2026-04"
-      },
-      "overtakenBy": {
-        "price": 2790000,
-        "psf": 2107,
-        "month": "2026-08"
-      }
-    },
-    {
-      "id": "signature-park-1399",
-      "project": "Signature Park",
-      "street": "Toh Tuck Road",
-      "sizeSqft": 1399,
-      "price": 2590000,
-      "psf": 1851,
-      "saleMonth": "2026-08",
-      "status": "overtaken",
-      "comparablesBeforeSale": 11,
-      "priorBest": {
-        "price": 2580000,
-        "month": "2025-11"
-      },
-      "overtakenBy": {
-        "price": 2600000,
-        "psf": 1858,
-        "month": "2026-11"
-      }
-    },
-    {
-      "id": "bishan-loft-1378",
-      "project": "Bishan Loft",
-      "street": "Bishan Street 11",
-      "sizeSqft": 1378,
-      "price": 2480000,
-      "psf": 1800,
-      "saleMonth": "2026-04",
-      "status": "overtaken",
-      "comparablesBeforeSale": 11,
-      "priorBest": {
-        "price": 2425500,
-        "month": "2025-12"
-      },
-      "overtakenBy": {
-        "price": 2510000,
-        "psf": 1822,
-        "month": "2026-06"
-      }
-    },
-    {
-      "id": "the-trilinq-1356",
-      "project": "The Trilinq",
-      "street": "Jalan Lempeng",
-      "sizeSqft": 1356,
-      "price": 2360000,
-      "psf": 1740,
-      "saleMonth": "2026-02",
-      "status": "overtaken",
-      "comparablesBeforeSale": 9,
-      "priorBest": {
-        "price": 2350000,
-        "month": "2024-10"
-      },
-      "overtakenBy": {
-        "price": 2430000,
-        "psf": 1792,
-        "month": "2026-04"
-      }
-    },
-    {
-      "id": "eastern-lagoon-1378",
-      "project": "Eastern Lagoon",
-      "street": "Upper East Coast Road",
-      "sizeSqft": 1378,
-      "price": 2380000,
-      "psf": 1727,
-      "saleMonth": "2026-01",
-      "status": "overtaken",
-      "comparablesBeforeSale": 5,
-      "priorBest": {
-        "price": 2280000,
-        "month": "2025-04"
-      },
-      "overtakenBy": {
-        "price": 2680000,
-        "psf": 1945,
-        "month": "2026-06"
       }
     }
   ]

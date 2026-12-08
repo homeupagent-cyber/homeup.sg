@@ -27,19 +27,20 @@ import {
   REGISTER_MONTHS,
   REGISTER_YEARS,
   condoPreviousBest,
-  condoSalesCompared,
   condoTableStatus,
-  othersUnitsPhrase,
+  earlierSalesPhrase,
   psfText,
   sqft,
 } from "@/lib/data/condo-record-prices";
 import { HDB_RECORD_PRICES_PATH } from "@/lib/data/hdb-record-prices";
-import { formatMoney, formatMonth, formatNumber, numberInWords } from "@/lib/data/record-prices-shared";
+import { formatMoney, formatMonth, formatNumber } from "@/lib/data/record-prices-shared";
 
 /**
  * Server component by design. Every record card, the summary table and every FAQ answer must be
- * in the server-rendered HTML (many AI crawlers do not run JavaScript). The only client piece is
- * RecordFilters, which shows or hides cards that are already here.
+ * in the server-rendered HTML (many AI crawlers do not run JavaScript).
+ *
+ * Every claim is about the moment of sale. The page never says a record "still stands": later
+ * sales keep coming and the page is only refreshed now and then.
  *
  * Same layout pieces as the HDB record prices page (components/sections/record-prices/).
  */
@@ -53,12 +54,13 @@ const TABLE_COLUMNS = [
   { label: "Sold" },
   { label: "Previous best", numeric: true },
   { label: "When" },
-  { label: "Sales compared", numeric: true },
+  { label: "Earlier sales", numeric: true },
+  { label: "Since" },
   { label: "Status" },
 ];
 
 export function CondoRecordPricesContent() {
-  const { total, standing, overtaken, ties } = CONDO_RECORD_COUNTS;
+  const { total, ties, earlierSales } = CONDO_RECORD_COUNTS;
   const asOf = <time dateTime={CONDO_RECORD_DATA.asOf}>{CONDO_ASOF_DISPLAY}</time>;
   const ura = CONDO_RECORD_DATA.sources.ura;
 
@@ -76,14 +78,18 @@ export function CondoRecordPricesContent() {
         }
         sub={
           <>
-            Each one matched or beat the highest price on URA&apos;s transaction register for a unit
-            of that exact size in the same project, across new sale, sub sale and resale.{" "}
-            {numberInWords(standing)} of them still held the top spot as of {asOf}.
+            When we sold it, each one matched or beat the highest price on URA&apos;s transaction
+            register for a unit of that exact size in the same project, across new sale, sub sale
+            and resale. Prices move, so later sales may since have gone higher.
           </>
         }
         stats={[
           { value: total, label: "Record prices when sold", sub: "highest for the unit size" },
-          { value: standing, label: "Still the record", sub: <>no higher sale as of {asOf}</> },
+          {
+            value: formatNumber(earlierSales),
+            label: "Earlier sales beaten or matched",
+            sub: "same size, same project, before each sale",
+          },
           { value: `${REGISTER_YEARS} yrs`, label: "Checked against", sub: "URA's full public register" },
         ]}
         crossLink={{ href: HDB_RECORD_PRICES_PATH, label: "HDB record prices" }}
@@ -94,16 +100,15 @@ export function CondoRecordPricesContent() {
         id="h-records"
         tone="muted"
         title="The record breakers"
-        aside="Still standing first, then by how many other sales each one beat"
+        aside="By how many earlier sales each one beat"
         intro={
           <>
             When HomeUP sold each of these, it matched or beat every transaction URA had on file for
-            that unit size in that project. The ones that have since been overtaken say by whom and
-            when. Status is as of {asOf}.
+            that unit size in that project. Each card shows where the sale stood at that moment.
           </>
         }
       >
-        <RecordCardGrid cards={CONDO_RECORD_CARDS} counts={{ all: total, standing, overtaken }} />
+        <RecordCardGrid cards={CONDO_RECORD_CARDS} />
       </RecordSection>
 
       {/* 3. Summary table */}
@@ -111,18 +116,17 @@ export function CondoRecordPricesContent() {
         id="h-table"
         tone="white"
         title={`All ${total} records at a glance`}
-        aside={<>As of {asOf}</>}
         intro={
           <>
-            Prices are as transacted. &quot;Previous best&quot; is the highest other transaction for
-            the same unit size in the same project on URA&apos;s register.
+            Prices are as transacted. &quot;Previous best&quot; is the highest earlier transaction
+            for the same unit size in the same project on URA&apos;s register, before our sale.
           </>
         }
       >
         <RecordTable
           caption={`Condo record prices set by HomeUP in ${CONDO_SALES_YEAR}`}
           columns={TABLE_COLUMNS}
-          minWidth="min-w-[880px]"
+          minWidth="min-w-[960px]"
         >
           {CONDO_RECORDS.map((r) => {
             const prev = condoPreviousBest(r);
@@ -140,7 +144,8 @@ export function CondoRecordPricesContent() {
                 </td>
                 <td className={TD_NUM}>{prev.price}</td>
                 <td className={TD}>{prev.when}</td>
-                <td className={TD_NUM}>{condoSalesCompared(r)}</td>
+                <td className={TD_NUM}>{r.comparablesBeforeSale}</td>
+                <td className={`whitespace-nowrap ${TD}`}>{formatMonth(r.comparablesSinceMonth)}</td>
                 <td className={TD}>{condoTableStatus(r)}</td>
               </tr>
             );
@@ -154,18 +159,18 @@ export function CondoRecordPricesContent() {
           {HIGHEST_PSF_RECORD && (
             <HighlightCard kicker="Highest $psf record" value={psfText(HIGHEST_PSF_RECORD.psf)}>
               <strong className="font-semibold text-neutral-900">{HIGHEST_PSF_RECORD.project}</strong>,{" "}
-              {sqft(HIGHEST_PSF_RECORD)}, sold for {formatMoney(HIGHEST_PSF_RECORD.price)}: the highest
-              price on URA&apos;s record for a unit this size in the project, as of {asOf}.
+              {sqft(HIGHEST_PSF_RECORD)}, sold for {formatMoney(HIGHEST_PSF_RECORD.price)} in{" "}
+              {formatMonth(HIGHEST_PSF_RECORD.saleMonth)}: the highest price on URA&apos;s register for
+              a unit this size in the project at the time, since{" "}
+              {formatMonth(HIGHEST_PSF_RECORD.comparablesSinceMonth)}.
             </HighlightCard>
           )}
           {MOST_BEATEN_RECORD && (
-            <HighlightCard kicker="Most sales beaten" value={`${MOST_BEATEN_RECORD.comparablesTotal} sales`}>
+            <HighlightCard kicker="Most sales beaten" value={`${MOST_BEATEN_RECORD.comparablesBeforeSale} sales`}>
               <strong className="font-semibold text-neutral-900">{MOST_BEATEN_RECORD.project}</strong>,{" "}
-              {sqft(MOST_BEATEN_RECORD)}. HomeUP sold it for more than {othersUnitsPhrase(MOST_BEATEN_RECORD)}{" "}
-              on URA&apos;s record
-              {MOST_BEATEN_RECORD.comparablesSinceMonth &&
-                ` since ${formatMonth(MOST_BEATEN_RECORD.comparablesSinceMonth)}`}
-              , as of {asOf}.
+              {sqft(MOST_BEATEN_RECORD)}. In {formatMonth(MOST_BEATEN_RECORD.saleMonth)}, HomeUP sold it
+              for more than {earlierSalesPhrase(MOST_BEATEN_RECORD)} on URA&apos;s register since{" "}
+              {formatMonth(MOST_BEATEN_RECORD.comparablesSinceMonth)}.
             </HighlightCard>
           )}
         </HighlightGrid>
@@ -192,14 +197,19 @@ export function CondoRecordPricesContent() {
           sqft figures here use URA&apos;s conversion).
         </li>
         <li>
-          A record means our transacted price and $psf were the highest on URA&apos;s register for
-          that size in that project at the time of our sale, across new sale, sub sale and resale.
-          &quot;Still standing&quot; means no later sale has gone higher as of the date below.
-          &quot;Since overtaken&quot; means a later sale has, and the card names it.
+          A record means our transacted price was the highest on URA&apos;s register for that size
+          in that project at the time of our sale, across new sale, sub sale and resale. Only sales
+          in earlier months are compared. Sales after ours are not, so a later sale may since have
+          gone higher. This page does not track that.
         </li>
         <li>
-          Where our figure exactly matches another transaction&apos;s, we call it a tie rather than a
-          record.{ties > 0 && ` That's the case for ${ties} of the ${standing} still standing.`}
+          Where our price exactly matches an earlier transaction&apos;s, we say it matched the record
+          rather than beat it.{ties > 0 && ` That's the case for ${ties} of the ${total}.`}
+        </li>
+        <li>
+          Figures were checked against URA&apos;s register on {asOf}. Because URA&apos;s register only
+          goes back {REGISTER_MONTHS} months from that day, the earliest comparisons start in{" "}
+          {formatMonth(CONDO_RECORD_DATA.records.map((r) => r.comparablesSinceMonth).sort()[0])}.
         </li>
         <li>
           &quot;Sold&quot; is the sale date as URA records it: the date the option was exercised for

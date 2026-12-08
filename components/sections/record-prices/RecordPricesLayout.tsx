@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import { RecordCard } from "@/components/sections/record-prices/RecordCard";
-import { RecordFilters } from "@/components/sections/record-prices/RecordFilters";
 import type { RecordCardData, RecordFaq } from "@/lib/data/record-prices-shared";
 
 /**
@@ -62,7 +61,7 @@ export function RecordPricesHero({
               <span>
                 <span className="text-primary-700">{verifiedAgainst}</span>{" "}
                 <span className="text-neutral-600">·</span>{" "}
-                {/* The data date stays bold and dark: every "still standing" claim on the page is only true as of this date. */}
+                {/* The check date stays bold and dark, so readers always know when the figures were verified. */}
                 <span className="font-bold text-neutral-900">Updated {updated}</span>
               </span>
             </p>
@@ -144,22 +143,16 @@ export function RecordSection({
 }
 
 // ---------------------------------------------------------------------------
-// Record cards with filter buttons
+// Record cards
 // ---------------------------------------------------------------------------
 
-export function RecordCardGrid({
-  cards,
-  counts,
-}: {
-  cards: RecordCardData[];
-  counts: { all: number; standing: number; overtaken: number };
-}) {
+export function RecordCardGrid({ cards }: { cards: RecordCardData[] }) {
   return (
-    <RecordFilters counts={counts}>
+    <div className="grid gap-4 md:grid-cols-2">
       {cards.map((card) => (
         <RecordCard key={card.id} card={card} />
       ))}
-    </RecordFilters>
+    </div>
   );
 }
 

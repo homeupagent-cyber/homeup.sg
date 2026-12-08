@@ -25,7 +25,7 @@ export function HdbRecordsLink({ className }: { className?: string }) {
   return <RecordPricesLink href={HDB_RECORD_PRICES_PATH} text={HDB_RECORDS_LINK_TEXT} className={className} />;
 }
 
-/** "See the 26 condo record prices we set in 2026 →" */
+/** "See the 25 condo record prices we set in 2026 →" */
 export function CondoRecordsLink({ className }: { className?: string }) {
   return <RecordPricesLink href={CONDO_RECORD_PRICES_PATH} text={CONDO_RECORDS_LINK_TEXT} className={className} />;
 }
