@@ -73,6 +73,7 @@ export default async function Home() {
           showSameService={false}
           showComparison={false}
           blendFrom="white"
+          compactTop
           ariaLabel="Savings calculator"
         />
         <WhyCheaperTeaser listingCount={stats.total} showSameService />
