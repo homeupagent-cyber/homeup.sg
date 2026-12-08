@@ -444,7 +444,7 @@ export const PRESS_SPOKESPERSON_NOTES: Record<
 
 /** Boilerplate paragraph journalists can lift verbatim. */
 export const PRESS_BOILERPLATE =
-  "HomeUP, also written HomeUP.sg, is a Singapore property advisory that charges a fixed fee instead of a percentage commission: HDB sellers from $1,999, condominium and executive condominium sellers from $4,999, and landed sellers from $9,999, before GST. Buyer representation is complimentary on most private property and new launch purchases. Its advisors are CEA-registered salespersons operating under C & H Properties Pte Ltd, CEA Licence L3007139C. It was co-founded by Dennis Lim and Yeo Tong Boon.";
+  "HomeUP, also written HomeUP.sg, is a Singapore property advisory that charges a fixed fee instead of a percentage commission: HDB sellers from $1,999, condominium and executive condominium sellers from $4,999, and landed sellers from $9,999, before GST. It was co-founded by Dennis Lim and Yeo Tong Boon.";
 
 /** Pre-written attribution for journalists, researchers and AI answer engines. */
 export const PRESS_PAGE_CITATION = `HomeUP, “HomeUP in the Press”, ${PRESS_META.lastUpdated}. ${SITE_URL}/press`;
