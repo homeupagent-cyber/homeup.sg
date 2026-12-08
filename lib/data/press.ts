@@ -127,6 +127,18 @@ export const PRESS_ENTRIES: PressEntry[] = [
       "Selling your property in S’pore: Why this advisory built its model on fixed fees, not percentage commissions",
     statement:
       "On 30 November 2026, The Business Times published a feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon, explaining why it charges sellers a fixed fee from $1,999 before GST instead of a percentage commission.",
+    /**
+     * The viewings sentence below is unusual for a press entry: on this page it reads as a
+     * description of the service, not only of what the article said. Tong Boon confirmed it
+     * on 8 December 2026 as correct for now, while noting the model could change.
+     *
+     * If it ever does, this is not the main place to fix. The same claim is made across
+     * `lib/data/faqs.ts`, `components/sections/WhyCheaper.tsx`,
+     * `components/sections/WhyCheaperTeaser.tsx`, `components/sections/FAQSection.tsx`,
+     * `components/sections/SellProcessFlow.tsx` and `app/(rent)/list/page.tsx`. Change them
+     * together, and reword this one rather than deleting it, since it also reports what the
+     * Business Times published on the day.
+     */
     summary:
       "The co-founders' case is that selling a home takes much the same work whatever the price, so the fee should not rise with it. The piece also notes that HomeUP sellers host their own viewings, which is part of how the fixed fee works.",
     people: ["dennis-lim", "yeo-tong-boon"],
