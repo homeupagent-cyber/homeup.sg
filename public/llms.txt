@@ -16,6 +16,8 @@
 - `Playbook -> https://homeup.sg/playbook`: Property guides and video tips for buyers, sellers, and upgraders in Singapore.
 - `Agents -> https://homeup.sg/agents`: CEA-licensed HomeUP advisors with credentials and contact details.
 - `Track record -> https://homeup.sg/track-record`: 2025 transaction rankings computed by HomeUP from CEA's published records, category field sizes, full methodology, and how to reproduce every figure.
+- `HDB record prices -> https://homeup.sg/sell/hdb-record-prices`: HDB flats sold by HomeUP that matched or beat the highest resale price for their flat type in their block on HDB's resale data, with the method, the sources and the date the data was last checked.
+- `Condo record prices -> https://homeup.sg/sell/condo-record-prices`: Condo units sold by HomeUP that matched or beat the highest price on URA's register for their exact size in their project, with the method, the sources and the date the data was last checked.
 - `Press -> https://homeup.sg/press`: Media coverage timeline (EdgeProp Singapore, Yahoo News Singapore, The Business Times, CNA938's Open House), press releases, spokespeople, boilerplate, brand assets and the media enquiries line.
 - `Press feed -> https://homeup.sg/press/feed.xml`: RSS feed of media coverage, newest first. Each piece also has its own page, linked under Media coverage below.
 

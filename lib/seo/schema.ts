@@ -1060,6 +1060,7 @@ function recordPricesSchema({ path, breadcrumbName, dataset, list, faqs }: Recor
         creator: { "@id": ORG_ID },
         dateModified: dataset.dateModified,
         ...(dataset.temporalCoverage ? { temporalCoverage: dataset.temporalCoverage } : {}),
+        isAccessibleForFree: true,
         spatialCoverage: "Singapore",
         isBasedOn: dataset.isBasedOn,
         variableMeasured: dataset.variableMeasured,
