@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { getStripEntries, STRIP_MIN_LOGOS, type StripEntry } from "@/lib/data/press";
+import { MediaStripWave } from "@/components/sections/MediaStripWave";
 
 /**
  * "As seen in" strip under the homepage hero.
@@ -16,9 +17,21 @@ import { getStripEntries, STRIP_MIN_LOGOS, type StripEntry } from "@/lib/data/pr
  * alt text) and the outlet's own colours on top at opacity 0 (decorative). On devices
  * with a real hover, hovering swaps them over 250 ms. Touch screens never match
  * `(hover: hover)`, so a tap cannot leave a logo stuck in colour.
+ *
+ * The first time the strip comes into view in a session, a one-time colour wave runs on
+ * every device, phones included (see MediaStripWave and `.media-strip-wave` in
+ * app/globals.css). `--wave-i` on each logo sets its place in the wave.
  */
 
-function StripLogo({ entry, spanBoth }: { entry: StripEntry; spanBoth: boolean }) {
+function StripLogo({
+  entry,
+  index,
+  spanBoth,
+}: {
+  entry: StripEntry;
+  index: number;
+  spanBoth: boolean;
+}) {
   const logo = entry.stripLogo;
   // Rendered at its desktop height, so next/image serves a file sized for the display
   // (with a 2x version for sharp screens) instead of the full source PNG.
@@ -31,6 +44,7 @@ function StripLogo({ entry, spanBoth }: { entry: StripEntry; spanBoth: boolean }
   const sizes = {
     "--logo-w-mobile": `${(logo.heightMobile * aspect).toFixed(1)}px`,
     "--logo-w-desktop": `${(logo.heightDesktop * aspect).toFixed(1)}px`,
+    "--wave-i": index,
   } as CSSProperties;
 
   return (
@@ -49,7 +63,7 @@ function StripLogo({ entry, spanBoth }: { entry: StripEntry; spanBoth: boolean }
           width={width}
           height={logo.heightDesktop}
           loading="eager"
-          className="block h-auto w-full opacity-[0.85] transition-opacity [transition-duration:250ms] motion-reduce:transition-none [@media(hover:hover)]:group-hover:opacity-0"
+          className="media-strip-mono block h-auto w-full opacity-[0.85] transition-opacity [transition-duration:250ms] motion-reduce:transition-none [@media(hover:hover)]:group-hover:opacity-0"
         />
         <Image
           src={logo.colour}
@@ -58,7 +72,7 @@ function StripLogo({ entry, spanBoth }: { entry: StripEntry; spanBoth: boolean }
           width={width}
           height={logo.heightDesktop}
           loading="eager"
-          className="absolute inset-0 h-full w-full opacity-0 transition-opacity [transition-duration:250ms] motion-reduce:transition-none [@media(hover:hover)]:group-hover:opacity-100"
+          className="media-strip-colour absolute inset-0 h-full w-full opacity-0 transition-opacity [transition-duration:250ms] motion-reduce:transition-none [@media(hover:hover)]:group-hover:opacity-100"
         />
       </span>
     </li>
@@ -80,7 +94,7 @@ export function MediaStrip() {
           As seen in
         </p>
         <div aria-hidden="true" className="mx-8 hidden h-8 w-px shrink-0 bg-neutral-200 md:block" />
-        <ul
+        <MediaStripWave
           className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2.5 md:mt-0 md:flex-1 md:items-center md:gap-x-6 md:[grid-template-columns:repeat(var(--strip-cols),minmax(0,1fr))]"
           style={columns}
         >
@@ -88,10 +102,11 @@ export function MediaStrip() {
             <StripLogo
               key={entry.slug}
               entry={entry}
+              index={i}
               spanBoth={oddCount && i === entries.length - 1}
             />
           ))}
-        </ul>
+        </MediaStripWave>
       </div>
     </section>
   );
