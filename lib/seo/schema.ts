@@ -1051,6 +1051,7 @@ export function hdbRecordPricesSchema() {
         creator: { "@id": ORG_ID },
         dateModified: HDB_RECORD_DATA.asOf,
         temporalCoverage: `${HDB_DATA_START_YEAR}-01/${HDB_RECORD_DATA.dataThroughMonth}`,
+        isAccessibleForFree: true,
         spatialCoverage: "Singapore",
         isBasedOn: HDB_RECORD_DATA.sources.hdb.url,
         variableMeasured: ["Resale price", "Flat type", "Block", "Storey range"],
