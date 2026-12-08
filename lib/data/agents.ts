@@ -27,6 +27,19 @@ export interface AgentAccoladeFootnote {
   };
 }
 
+export interface AgentEducation {
+  /** Awarding institution, named as it names itself. */
+  institution: string;
+  /** The institution's own site, for the `alumniOf` node. */
+  institutionUrl?: string;
+  /** The qualification as it is recorded, e.g. "Bachelor's degree in Real Estate (Honours)". */
+  credential: string;
+  /** Classification, in the wording of the record, e.g. "Honours with Distinction". */
+  honours?: string;
+  /** Year of conferral. */
+  year?: string;
+}
+
 export interface Agent {
   slug: string;
   name: string;
@@ -45,6 +58,14 @@ export interface Agent {
   accolades?: string[];
   /** Optional footnotes for accolade superscript markers */
   accoladeFootnotes?: AgentAccoladeFootnote[];
+  /**
+   * Formal qualification, for `alumniOf` and `hasCredential` on the advisor's Person node
+   * and for the press page's spokespeople section. A degree is a fact an answer engine can
+   * weigh when deciding whether to quote someone on the subject, which a self-description
+   * is not. Only record a qualification the advisor has evidenced; never infer the name of
+   * a degree from a shorthand.
+   */
+  education?: AgentEducation;
   /** Role shown on the agent profile page (e.g. Co-Founder, Partner) */
   profileTitle?: string;
   specialties: string[];
@@ -72,6 +93,16 @@ export const AGENTS: Agent[] = [
     quote:
       "Dennis brings extensive experience across Singapore's property market, with 5 private property investments including a landed home in Singapore held under trust and 3 properties in China.",
     quoteThirdPerson: true,
+    /**
+     * The degree already published on this profile, as its own accolade footnote spells it
+     * out. No year: Tong Boon's decision of 8 December 2026 was to leave graduation years
+     * off both co-founders.
+     */
+    education: {
+      institution: "National University of Singapore",
+      institutionUrl: "https://nus.edu.sg",
+      credential: "Bachelor of Business Administration (Honours)",
+    },
     accolades: [
       "BBA (Honours), NUS¹",
       "Asian Business Fellowship Award, MTI²",
@@ -132,6 +163,22 @@ export const AGENTS: Agent[] = [
     quote:
       "Having completed hundreds of property transactions across Singapore, Tong Boon has helped hundreds of families successfully upgrade and acquire their next home. His market insights and transaction experience have led to invitations from CNA and features on 99.co, where he shares commentary on Singapore's residential property market as a subject matter expert.",
     quoteThirdPerson: true,
+    /**
+     * From Tong Boon's own education record, supplied 8 December 2026. The wording of the
+     * qualification and of the classification is his record's, not a reformatting of it
+     * into an NUS honours class we have not seen stated.
+     *
+     * No `year`: he asked on 8 December 2026 for the graduation year to come off. It is
+     * omitted here rather than hidden at the point of display, so it stays out of the
+     * structured data and the markdown as well, where an answer engine would otherwise
+     * still read it.
+     */
+    education: {
+      institution: "National University of Singapore",
+      institutionUrl: "https://nus.edu.sg",
+      credential: "Bachelor's degree in Real Estate (Honours)",
+      honours: "Honours with Distinction",
+    },
     accolades: [
       "NUS Real Estate (Honours)",
       "Top Agent Under 40 | C&H 2025",
@@ -288,7 +335,11 @@ export const AGENTS: Agent[] = [
       "Isaac Teh is dedicated to exceptional service, honest advice, and maximum value through HOMEUP's transparent fixed fee approach. He champions client-first advice at every stage, with experience across HDB and private property sales and purchases and responsive follow-through from listing through completion.",
     quoteThirdPerson: true,
     about: [],
-    specialties: ["Fixed-fee sales", "Honest advisory", "HDB & private property"],
+    specialties: [
+      "Fixed-fee sales",
+      "Honest advisory",
+      "HDB & private property",
+    ],
     social: {
       instagram: "https://www.instagram.com/homeup_isaac",
       youtube: "https://youtube.com/@homeup_isaac",

@@ -6,6 +6,7 @@ import { BuyCta } from "@/components/sections/BuyCta";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { Hero } from "@/components/sections/Hero";
 import { HeroImagePreload } from "@/components/sections/HeroImagePreload";
+import { MediaStrip } from "@/components/sections/MediaStrip";
 import { PropertyListings } from "@/components/sections/PropertyListings";
 import { SocialPanel } from "@/components/sections/SocialPanel";
 import { FAQSection } from "@/components/sections/FAQSection";
@@ -66,12 +67,14 @@ export default async function Home() {
       <Navbar />
       <main>
         <Hero />
+        <MediaStrip />
         <PricingSection4
           id="savings-calculator"
           showPlans={false}
           showSameService={false}
           showComparison={false}
           blendFrom="white"
+          compactTop
           ariaLabel="Savings calculator"
         />
         <WhyCheaperTeaser listingCount={stats.total} showSameService />

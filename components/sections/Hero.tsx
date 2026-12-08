@@ -180,7 +180,7 @@ export function Hero() {
 
   return (
     <section aria-label="Fixed-fee property agents hero" className="bg-white">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 px-8 py-12 sm:px-12 lg:flex-row lg:items-start lg:gap-12 lg:py-16 xl:px-20">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-8 px-8 pb-6 pt-12 sm:px-12 lg:flex-row lg:items-start lg:gap-12 lg:pb-6 lg:pt-16 xl:px-20">
 
         {/* Left: copy */}
         <div className="min-w-0 shrink-0 max-lg:w-full lg:w-[44%]">

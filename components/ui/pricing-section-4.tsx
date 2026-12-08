@@ -69,6 +69,11 @@ interface PricingSection4Props {
   showComparison?: boolean;
   /** Tone of the section above, for the top edge fade. */
   blendFrom?: BlendTone;
+  /**
+   * Smaller top padding, for the homepage calculator under the "As seen in" strip.
+   * 40 px, the height of the top edge fade, so the fade never lies over the card.
+   */
+  compactTop?: boolean;
   ariaLabel?: string;
 }
 
@@ -217,6 +222,7 @@ export default function PricingSection4({
   showSameService = true,
   showComparison = true,
   blendFrom = "primary-50",
+  compactTop = false,
   ariaLabel = "Fixed-fee pricing packages",
 }: PricingSection4Props) {
   const plans = filterType
@@ -233,7 +239,7 @@ export default function PricingSection4({
     <section
       aria-label={ariaLabel}
       id={id}
-      className="relative overflow-hidden section-padding bg-neutral-50"
+      className={cn("relative overflow-hidden section-padding bg-neutral-50", compactTop && "pt-10")}
     >
       <SectionBlendTop from={blendFrom} />
       <div className="container-page">

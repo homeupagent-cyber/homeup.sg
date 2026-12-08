@@ -11,6 +11,8 @@ interface PageMetaOptions {
   ogImageHeight?: number;
   /** When set, canonical points here instead of `path` (e.g. watch page → article). */
   canonicalPath?: string;
+  /** Site-relative path of an RSS feed for this page, advertised as rel="alternate". */
+  rssFeedPath?: string;
   robots?: Metadata["robots"];
 }
 
@@ -23,6 +25,7 @@ export function buildPageMetadata({
   ogImageWidth = 920,
   ogImageHeight = 614,
   canonicalPath,
+  rssFeedPath,
   robots,
 }: PageMetaOptions): Metadata {
   const url = `${SITE_URL}${path}`;
@@ -33,7 +36,12 @@ export function buildPageMetadata({
     title: { absolute: displayTitle },
     description,
     ...(robots && { robots }),
-    alternates: { canonical: canonicalUrl },
+    alternates: {
+      canonical: canonicalUrl,
+      ...(rssFeedPath && {
+        types: { "application/rss+xml": `${SITE_URL}${rssFeedPath}` },
+      }),
+    },
     openGraph: {
       url,
       title: displayTitle,

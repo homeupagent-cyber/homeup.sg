@@ -1,6 +1,21 @@
 import { NextResponse } from "next/server";
-import { getListingBySlugServer, getActiveListingsServer } from "@/lib/listings/server-queries";
+import {
+  getListingBySlugServer,
+  getActiveListingsServer,
+} from "@/lib/listings/server-queries";
 import { formatListingPrice } from "@/lib/listings/public-utils";
+import {
+  getPressFaqs,
+  getPressOutletRecord,
+  getPublishedPressEntries,
+  getPublishedPressEntryBySlug,
+  pressEntryCitation,
+  pressEntryUrl,
+  PRESS_BOILERPLATE,
+  PRESS_KIND_LABELS,
+  PRESS_META,
+  PRESS_PAGE_CITATION,
+} from "@/lib/data/press";
 import { SITE_URL, CEA_LICENSE, LEGAL_NAME } from "@/lib/seo/constants";
 
 /** Rough token estimate for x-markdown-tokens (chars / 4). */
@@ -17,7 +32,7 @@ export function markdownResponse(markdown: string): NextResponse {
   return new NextResponse(markdown, {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Vary": "Accept",
+      Vary: "Accept",
       "Cache-Control": "public, max-age=300",
       "x-markdown-tokens": String(estimateMarkdownTokens(markdown)),
     },
@@ -87,10 +102,50 @@ Buyer representation for Singapore property purchases.
 - [Buy New Launch](${SITE_URL}/buy-new-launch)
 `,
 
+  "/press": () => {
+    const coverage = getPublishedPressEntries().map((entry) => {
+      const line = `- **${entry.dateLabel}, ${entry.outlet}${entry.programme ? `, ${entry.programme}` : ""}:** ${entry.statement ?? entry.summary}`;
+      const links = [`[Details](${pressEntryUrl(entry)})`];
+      if (entry.url) links.push(`[Source](${entry.url})`);
+      return `${line} ${links.join(" · ")}`;
+    });
+    const faqs = getPressFaqs().map(
+      (faq) => `### ${faq.q}\n\n${(faq.paragraphs ?? [faq.a]).join("\n\n")}`,
+    );
+    return `# HomeUP in the Press
+
+Media coverage of HomeUP, press releases, spokespeople and media resources. Last updated ${PRESS_META.lastUpdated}.
+
+## Coverage
+
+${coverage.join("\n")}
+
+## About HomeUP (boilerplate)
+
+${PRESS_BOILERPLATE}
+
+## Frequently asked questions
+
+${faqs.join("\n\n")}
+
+## Cite this page
+
+${PRESS_PAGE_CITATION}
+
+## Feed
+
+Coverage as RSS: ${SITE_URL}/press/feed.xml
+
+[Press page](${SITE_URL}/press) · [Track record](${SITE_URL}/track-record) · [About](${SITE_URL}/about)
+`;
+  },
+
   "/listings": () => "", // filled dynamically
 };
 
-export async function getMarkdownForPath(pathname: string): Promise<string | null> {
+export async function getMarkdownForPath(
+  pathname: string,
+): Promise<string | null> {
   if (pathname.startsWith("/listings/") && pathname !== "/listings/") {
     const slug = pathname.replace(/^\/listings\//, "").replace(/\/$/, "");
     if (!slug || slug === "_") return null;
@@ -127,6 +182,59 @@ ${lines.join("\n")}
 
 [All listings](${SITE_URL}/listings)
 `;
+  }
+
+  /**
+   * A single piece of coverage. Built from the same data as the page, so the markdown an
+   * agent receives and the HTML a reader sees can never disagree.
+   */
+  if (pathname.startsWith("/press/") && pathname !== "/press/") {
+    const slug = pathname.replace(/^\/press\//, "").replace(/\/$/, "");
+    const entry = slug ? getPublishedPressEntryBySlug(slug) : undefined;
+    if (!entry) return null;
+
+    const outlet = getPressOutletRecord(entry);
+    const lines = [
+      `# ${entry.outlet}: ${entry.headline}`,
+      "",
+      entry.statement ?? entry.summary,
+      "",
+      `- Outlet: ${entry.outlet}${entry.programme ? ` (${entry.programme})` : ""}`,
+      `- Published: ${entry.dateLabel}${entry.dateTime ? ` (${entry.dateTime})` : ""}`,
+      `- Format: ${entry.label ?? PRESS_KIND_LABELS[entry.kind]}, ${entry.medium}`,
+      ...(entry.presenters?.length
+        ? [
+            `- ${entry.programme ? "Presented by" : "By"}: ${entry.presenters.join(", ")}`,
+          ]
+        : []),
+      ...(entry.url ? [`- Article: ${entry.url}`] : []),
+      ...(entry.archives?.length
+        ? [
+            `- Archived: ${entry.archives.map((archive) => archive.href).join(", ")}`,
+          ]
+        : []),
+      ...(outlet
+        ? [
+            `- About the outlet: ${outlet.description} (${outlet.sameAs.join(", ")})`,
+          ]
+        : []),
+      "",
+      "## Summary",
+      "",
+      entry.summary,
+      "",
+      "## Cite this coverage",
+      "",
+      pressEntryCitation(entry),
+      "",
+      "## About HomeUP (boilerplate)",
+      "",
+      PRESS_BOILERPLATE,
+      "",
+      `[All coverage](${SITE_URL}/press) · [Track record](${SITE_URL}/track-record)`,
+      "",
+    ];
+    return lines.join("\n");
   }
 
   const staticPage = STATIC_PAGES[pathname];

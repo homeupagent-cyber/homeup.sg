@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, Play } from "lucide-react";
 import type { Agent, AgentAccoladeFootnote } from "@/lib/data/agents";
+import { getPressEntriesForAgent, pressEntryPath } from "@/lib/data/press";
 import type { AgentProfileVideo } from "@/lib/agents/profile-videos";
 import { agentIntroWatchSlug } from "@/lib/agents/intro-videos";
 import { AgentProfileVideos } from "@/components/agents/AgentProfileVideos";
@@ -44,6 +45,7 @@ export function AgentProfile({ agent, profileVideos }: AgentProfileProps) {
   const hasProfileVideos = profileVideos.length > 0;
   const firstName = agent.name.split(" ")[0];
   const hasIntroVideo = Boolean(agent.introYoutubeVideoId);
+  const pressCoverage = getPressEntriesForAgent(agent.slug);
 
   return (
     <>
@@ -100,7 +102,9 @@ export function AgentProfile({ agent, profileVideos }: AgentProfileProps) {
                   />
                   <Eyebrow className="relative mb-3">Profile</Eyebrow>
                   <p className="relative font-display text-lg font-medium leading-relaxed tracking-tight text-neutral-800 sm:text-xl sm:leading-relaxed">
-                    {agent.quoteThirdPerson ? agent.quote : `\u201C${agent.quote}\u201D`}
+                    {agent.quoteThirdPerson
+                      ? agent.quote
+                      : `\u201C${agent.quote}\u201D`}
                   </p>
                 </div>
               )}
@@ -125,18 +129,25 @@ export function AgentProfile({ agent, profileVideos }: AgentProfileProps) {
                         key={item}
                         className="flex items-start gap-3 text-sm font-normal text-neutral-700"
                       >
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0 text-primary-600"
+                          aria-hidden="true"
+                        />
                         {item}
                       </li>
                     ))}
                   </ul>
-                  {agent.accoladeFootnotes && agent.accoladeFootnotes.length > 0 && (
-                    <div className="mt-4 space-y-1.5 border-t border-neutral-100 pt-4">
-                      {agent.accoladeFootnotes.map((footnote) => (
-                        <AccoladeFootnote key={footnote.marker} footnote={footnote} />
-                      ))}
-                    </div>
-                  )}
+                  {agent.accoladeFootnotes &&
+                    agent.accoladeFootnotes.length > 0 && (
+                      <div className="mt-4 space-y-1.5 border-t border-neutral-100 pt-4">
+                        {agent.accoladeFootnotes.map((footnote) => (
+                          <AccoladeFootnote
+                            key={footnote.marker}
+                            footnote={footnote}
+                          />
+                        ))}
+                      </div>
+                    )}
                   {TRACK_RECORD_AGENT_SLUGS.includes(agent.slug) && (
                     <Link
                       href="/track-record"
@@ -167,7 +178,10 @@ export function AgentProfile({ agent, profileVideos }: AgentProfileProps) {
                     <div className="absolute inset-0 bg-neutral-950/20 transition group-hover:bg-neutral-950/35" />
                     <div className="absolute inset-0 flex items-center justify-center">
                       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/95 text-neutral-900 shadow-lg transition group-hover:scale-105 group-hover:bg-white">
-                        <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+                        <Play
+                          className="ml-0.5 h-6 w-6 fill-current"
+                          aria-hidden="true"
+                        />
                       </span>
                     </div>
                   </div>
@@ -195,19 +209,83 @@ export function AgentProfile({ agent, profileVideos }: AgentProfileProps) {
       </section>
 
       {agent.about.length > 0 && (
-        <section aria-label={`About ${agent.name}`} className="bg-neutral-50 py-12 sm:section-padding">
+        <section
+          aria-label={`About ${agent.name}`}
+          className="bg-neutral-50 py-12 sm:section-padding"
+        >
           <div className="container-page">
             <h2 className="font-display text-2xl font-bold tracking-tight text-neutral-900">
               About {firstName}
             </h2>
             <ul className="mt-6 max-w-3xl space-y-3">
               {agent.about.map((point) => (
-                <li key={point} className="flex items-start gap-3 text-sm font-normal text-neutral-700">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                <li
+                  key={point}
+                  className="flex items-start gap-3 text-sm font-normal text-neutral-700"
+                >
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary-600"
+                    aria-hidden="true"
+                  />
                   {point}
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+      )}
+
+      {/*
+        Coverage featuring this advisor, derived from `people` on each press entry. It
+        links to our own page for each piece, which carries the outlet's article and the
+        archive snapshots, so the profile and the press record stay in step automatically.
+      */}
+      {pressCoverage.length > 0 && (
+        <section
+          aria-label={`${agent.name} in the media`}
+          className="border-t border-neutral-200 bg-white py-12 sm:section-padding"
+        >
+          <div className="container-page">
+            {/*
+              Full name, not `firstName`: that is `name.split(" ")[0]`, which is the
+              family name on a Chinese name in Singaporean order, so it would read
+              "Yeo in the media" for Yeo Tong Boon.
+            */}
+            <h2 className="font-display text-2xl font-bold tracking-tight text-neutral-900">
+              {agent.name} in the media
+            </h2>
+            <ul className="mt-6 flex max-w-3xl flex-col gap-4">
+              {pressCoverage.map((entry) => (
+                <li
+                  key={entry.slug}
+                  className="rounded-2xl border border-neutral-200 p-5"
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="text-sm font-bold uppercase tracking-wider text-primary-700">
+                      {entry.outlet}
+                    </span>
+                    <time
+                      dateTime={entry.dateTime ?? entry.date}
+                      className="text-sm text-neutral-500"
+                    >
+                      {entry.dateLabel}
+                    </time>
+                  </div>
+                  <Link
+                    href={pressEntryPath(entry)}
+                    className="mt-1 block text-base font-semibold text-neutral-900 underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-primary-700 hover:decoration-primary-400"
+                  >
+                    {entry.headline}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/press"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 transition hover:text-primary-700"
+            >
+              All HomeUP press coverage
+            </Link>
           </div>
         </section>
       )}

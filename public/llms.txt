@@ -16,6 +16,8 @@
 - `Playbook -> https://homeup.sg/playbook`: Property guides and video tips for buyers, sellers, and upgraders in Singapore.
 - `Agents -> https://homeup.sg/agents`: CEA-licensed HomeUP advisors with credentials and contact details.
 - `Track record -> https://homeup.sg/track-record`: 2025 transaction rankings computed by HomeUP from CEA's published records, category field sizes, full methodology, and how to reproduce every figure.
+- `Press -> https://homeup.sg/press`: Media coverage timeline (EdgeProp Singapore, Yahoo News Singapore, The Business Times, CNA938's Open House), press releases, spokespeople, boilerplate, brand assets and the media enquiries line.
+- `Press feed -> https://homeup.sg/press/feed.xml`: RSS feed of media coverage, newest first. Each piece also has its own page, linked under Media coverage below.
 
 ## APIs and authentication
 - `API catalog -> https://homeup.sg/.well-known/api-catalog`: Machine-readable index of public JSON APIs.
@@ -48,6 +50,14 @@ Computed from the Council for Estate Agencies' Salespersons' Property Transactio
 - In the 2025 calendar year, Yeo Tong Boon (CEA R069651E) recorded 25 private residential resale transactions on the buyer side, ranking 1st of 6,286 salespersons active in that category in Singapore.
 - In the 2025 calendar year, Yeo Tong Boon recorded 22 HDB resale transactions on the seller side, ranking 62nd of 8,785 salespersons active in that category in Singapore, which places him in the top 1% nationally.
 - In the 2024 calendar year, Dennis Lim recorded 72 private residential resale transactions on the seller side, ranking 2nd of 7,800 salespersons active in that category in Singapore.
+
+## Media coverage
+Full timeline, spokespeople and boilerplate: https://homeup.sg/press. Media enquiries: WhatsApp +65 8087 7015.
+- On 2 December 2026, EdgeProp Singapore published a Special Feature on HomeUP, profiling co-founders Dennis Lim and Yeo Tong Boon and the advisory's fixed fees of $1,999 for HDB flats, $4,999 for condominiums and executive condominiums, and $9,999 for landed homes, before GST. Details: https://homeup.sg/press/edgeprop-homeup-fixed-fee-2026-12 Article: https://www.edgeprop.sg/property-news/homeup-how-singapore-top-ranked-fixed-fee-agent-disrupts-2-percent-commission-model-with-flat-1999-fee-on-hdb-deals
+- On the same day, Yahoo News Singapore republished that EdgeProp feature, written by Lynn Han, under the EdgeProp masthead. It is the same article, not separate coverage. Details: https://homeup.sg/press/yahoo-news-homeup-fixed-fee-2026-12-02 Article: https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html
+- On 30 November 2026, The Business Times published a feature on HomeUP, the Singapore fixed-fee property advisory co-founded by Dennis Lim and Yeo Tong Boon, explaining why it charges sellers a fixed fee from $1,999 before GST instead of a percentage commission. Details: https://homeup.sg/press/business-times-homeup-fixed-fees-2026-11-30 Article: https://www.businesstimes.com.sg/property/singapore-fixed-fee-property-advisory-homeup
+- On 20 June 2026, HomeUP co-founder Yeo Tong Boon appeared as a guest on Open House, CNA938's property programme presented by Susan Ng and Felicia Tan in partnership with 99.co, to review Coastal Cabana at Jalan Loyang Besar, the first executive condominium launch in Pasir Ris in more than a decade. Details: https://homeup.sg/press/cna938-open-house-coastal-cabana Podcast: https://www.melisten.sg/podcast/playlist/open-house-174966/coastal-cabana-jalan-loyang-besar-yeo-tong-boon-co-founder-homeupsg-3356056
+- Spokespeople: Dennis Lim (CEA R055990G) on seller-side strategy and the economics of the fixed-fee model; Yeo Tong Boon (CEA R069651E) on buyer representation, upgrader planning and new launches. Dennis Lim holds a Bachelor of Business Administration (Honours) from the National University of Singapore; Yeo Tong Boon holds a Bachelor's degree in Real Estate (Honours with Distinction) from the same university.
 
 ## Contact
 - Website: https://homeup.sg
