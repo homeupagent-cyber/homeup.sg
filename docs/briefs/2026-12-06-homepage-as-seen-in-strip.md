@@ -67,6 +67,8 @@ Table corrected on 8 December 2026 against `lib/data/press.ts` on `master`; that
 
 ### Links
 
+> **Changed 8 December 2026 by Tong Boon: the logos are not links.** They only turn colour on hover, with no click-through to `/press`. Because there is nothing to tab to, there is no keyboard focus state or focus ring either. Each single-colour logo's alt text is the outlet name. The original instructions below are kept for the record.
+
 - Each logo links to its entry on the Press page: `/press#<slug>`, so visitors stay on homeup.sg and the Press page shows the full piece and the outbound link.
 - Make sure each clipping on the Press page has `id="<slug>"` so the link lands on it. If the Press page is not live yet, report it in Stage 0.
 - Accessible name for each link: "HomeUP on CNA938", "HomeUP in EdgeProp Singapore", "HomeUP on Yahoo News", "HomeUP in The Business Times".
@@ -126,7 +128,7 @@ Add `getStripEntries(): PressEntry[]`: entries with `status === "published"`, `s
 
 Fill in `stripLogo` and `showInStrip: true` for all four entries.
 
-As built (8 December 2026): `stripLogo` stores each PNG's pixel `width` and `height` in place of `aspect`, plus `order` (the strip's left-to-right position, so the order lives in the data rather than in a second list of outlets) and `linkName` (the accessible names from section 3). `lib/data/press.ts` documents each field.
+As built (8 December 2026): `stripLogo` stores each PNG's pixel `width` and `height` in place of `aspect`, plus `order` (the strip's left-to-right position, so the order lives in the data rather than in a second list of outlets). There is no link name, since the logos are not links (see section 3). `lib/data/press.ts` documents each field.
 
 ## 8. Stage 2: the component
 
@@ -156,7 +158,7 @@ Acceptance:
 - [ ] Logos are evenly spaced in equal columns; CNA938 does not look squeezed against the divider.
 - [ ] Phone shows a tidy 2 × 2 grid with comfortable spacing.
 - [ ] Logos are single colour at rest and fade to real colours on hover and keyboard focus on desktop; phones stay single colour.
-- [ ] Each logo opens the matching entry on `/press`.
+- [ ] ~~Each logo opens the matching entry on `/press`.~~ Logos are not links (section 3).
 - [ ] Only published entries appear; nothing appears with fewer than 2.
 - [ ] No "Sponsored" wording anywhere.
 - [ ] No layout shift, no new npm packages, no database changes, nothing pushed to `master`.

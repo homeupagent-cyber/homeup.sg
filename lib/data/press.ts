@@ -110,7 +110,8 @@ export interface PressEntry {
    * (`components/sections/MediaStrip.tsx`). Use only the files Tong Boon supplies in
    * /public/images/press; never download, trace or redraw an outlet's logo. The `-mono`
    * file is the logo in HomeUP dark brown, shown at rest; the `-colour` file is the
-   * outlet's own colours, shown on hover and keyboard focus.
+   * outlet's own colours, shown on hover. The logos are not links. The single-colour
+   * image's alt text is the entry's `outlet`.
    */
   stripLogo?: {
     mono: string;
@@ -124,11 +125,6 @@ export interface PressEntry {
     heightMobile: number;
     /** Position in the strip, lowest first. */
     order: number;
-    /**
-     * Accessible name of the logo's link, also the single-colour logo's alt text, e.g.
-     * "HomeUP on CNA938". Never add "Sponsored" or similar wording here.
-     */
-    linkName: string;
   };
   /**
    * Show this entry's logo in the homepage strip. Only published entries with a
@@ -183,7 +179,6 @@ export const PRESS_ENTRIES: PressEntry[] = [
       heightDesktop: 16,
       heightMobile: 14,
       order: 4,
-      linkName: "HomeUP in The Business Times",
     },
     archives: [
       {
@@ -223,7 +218,6 @@ export const PRESS_ENTRIES: PressEntry[] = [
       heightDesktop: 32,
       heightMobile: 28,
       order: 2,
-      linkName: "HomeUP in EdgeProp Singapore",
     },
     /**
      * No `relatedLinks` entry for Yahoo: the republication has its own entry, and
@@ -273,7 +267,6 @@ export const PRESS_ENTRIES: PressEntry[] = [
       heightDesktop: 22,
       heightMobile: 19,
       order: 3,
-      linkName: "HomeUP on Yahoo News",
     },
     archives: [
       {
@@ -313,7 +306,6 @@ export const PRESS_ENTRIES: PressEntry[] = [
       heightDesktop: 48,
       heightMobile: 38,
       order: 1,
-      linkName: "HomeUP on CNA938",
     },
     relatedLinks: [
       {
