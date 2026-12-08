@@ -5,7 +5,7 @@
 - **Save this file to:** `docs/briefs/2026-12-06-homepage-as-seen-in-strip.md`
 - **Repo:** `homeupagent-cyber/homeup.sg`, default branch `master`
 - **Approved design:** "Homepage strip v2" on the design canvas https://claude.ai/artifact/8dJYnLbF3duU4msxcnSq8Z (artboards "Homepage strip v2: flat row (desktop)" and "Homepage strip v2 on a phone")
-- **Run after:** `docs/briefs/2026-12-04-press-clippings.md`. This strip reads the same press data and links to the Press page, so build it on top of that work.
+- **Run after:** the Press page (`docs/briefs/2026-12-07-press-page.md`, merged to `master` on 8 December 2026 as `4d0a28c`). This strip reads the same press data and links to the Press page. The `2026-12-04-press-clippings.md` brief this line used to name was never added to the repo; the Press page work replaced it.
 
 ---
 
@@ -18,11 +18,11 @@ Outlets:
 | Outlet | Slug on the Press page | Status | Logo files (supplied) |
 |---|---|---|---|
 | CNA938 | `cna938-open-house-coastal-cabana` | Published | `cna938-mono.png`, `cna938-colour.png` |
-| EdgeProp Singapore | `edgeprop-2026-11` (or as renamed) | Waiting for link, headline and date | `edgeprop-mono.png`, `edgeprop-colour.png` |
-| Yahoo News Singapore | as created in the press-clippings work | Published, 2 December 2026 | `yahoo-news-mono.png`, `yahoo-news-colour.png` |
-| The Business Times | `business-times-2026-12` | Upcoming, December 2026 | `business-times-mono.png`, `business-times-colour.png` |
+| EdgeProp Singapore | `edgeprop-homeup-fixed-fee-2026-12` | Published, 2 December 2026 | `edgeprop-mono.png`, `edgeprop-colour.png` |
+| Yahoo News Singapore | `yahoo-news-homeup-fixed-fee-2026-12-02` | Published, 2 December 2026 (republishes the EdgeProp piece) | `yahoo-news-mono.png`, `yahoo-news-colour.png` |
+| The Business Times | `business-times-homeup-fixed-fees-2026-11-30` | Published, 30 November 2026 | `business-times-mono.png`, `business-times-colour.png` |
 
-A logo shows only when its Press entry is published, so at launch the strip shows CNA938 and Yahoo News, and the others appear as their details are filled in.
+Table corrected on 8 December 2026 against `lib/data/press.ts` on `master`; that file is the source of truth if the two ever disagree. A logo shows only when its Press entry is published. All four are published, so the strip launches with all four logos.
 
 ## 2. Non-negotiable rules
 
@@ -66,6 +66,8 @@ A logo shows only when its Press entry is published, so at launch the strip show
 - Visible focus ring: 2 px HomeUP green `#009A44`, 8 px offset, rounded.
 
 ### Links
+
+> **Changed 8 December 2026 by Tong Boon: the logos are not links.** They only turn colour on hover, with no click-through to `/press`. Because there is nothing to tab to, there is no keyboard focus state or focus ring either. Each single-colour logo's alt text is the outlet name. The original instructions below are kept for the record.
 
 - Each logo links to its entry on the Press page: `/press#<slug>`, so visitors stay on homeup.sg and the Press page shows the full piece and the outbound link.
 - Make sure each clipping on the Press page has `id="<slug>"` so the link lands on it. If the Press page is not live yet, report it in Stage 0.
@@ -126,6 +128,8 @@ Add `getStripEntries(): PressEntry[]`: entries with `status === "published"`, `s
 
 Fill in `stripLogo` and `showInStrip: true` for all four entries.
 
+As built (8 December 2026): `stripLogo` stores each PNG's pixel `width` and `height` in place of `aspect`, plus `order` (the strip's left-to-right position, so the order lives in the data rather than in a second list of outlets). There is no link name, since the logos are not links (see section 3). `lib/data/press.ts` documents each field.
+
 ## 8. Stage 2: the component
 
 Create `components/sections/MediaStrip.tsx`:
@@ -154,7 +158,7 @@ Acceptance:
 - [ ] Logos are evenly spaced in equal columns; CNA938 does not look squeezed against the divider.
 - [ ] Phone shows a tidy 2 × 2 grid with comfortable spacing.
 - [ ] Logos are single colour at rest and fade to real colours on hover and keyboard focus on desktop; phones stay single colour.
-- [ ] Each logo opens the matching entry on `/press`.
+- [ ] ~~Each logo opens the matching entry on `/press`.~~ Logos are not links (section 3).
 - [ ] Only published entries appear; nothing appears with fewer than 2.
 - [ ] No "Sponsored" wording anywhere.
 - [ ] No layout shift, no new npm packages, no database changes, nothing pushed to `master`.
