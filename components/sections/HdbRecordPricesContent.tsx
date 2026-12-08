@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BadgeCheck } from "lucide-react";
 import { HdbRecordFilters } from "@/components/sections/HdbRecordFilters";
 import {
@@ -36,7 +37,7 @@ const BADGE_TONE: Record<HdbRecordCard["badge"]["tone"], string> = {
   past: "bg-neutral-100 text-neutral-700 ring-neutral-200",
 };
 
-function Stat({ value, label, sub }: { value: string | number; label: string; sub: string }) {
+function Stat({ value, label, sub }: { value: string | number; label: string; sub: ReactNode }) {
   return (
     <div className="bg-white p-5 sm:p-6">
       <p className="text-3xl font-extrabold leading-none tracking-tight text-amber-700">{value}</p>
@@ -150,8 +151,10 @@ export function HdbRecordPricesContent() {
               <BadgeCheck className="h-4 w-4 shrink-0 text-primary-700 sm:h-[1.125rem] sm:w-[1.125rem]" aria-hidden="true" />
               <span>
                 <span className="text-primary-700">Verified against HDB&apos;s resale records on data.gov.sg</span>{" "}
-                <span className="text-neutral-600">
-                  · Updated <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>
+                <span className="text-neutral-600">·</span>{" "}
+                {/* The data date stays bold and dark: every "still standing" claim on the page is only true as of this date. */}
+                <span className="font-bold text-neutral-900">
+                  Updated <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>
                 </span>
               </span>
             </p>
@@ -165,11 +168,16 @@ export function HdbRecordPricesContent() {
             <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-neutral-700 sm:text-lg">
               Each one matched or beat the highest price ever paid for that flat type in that block,
               checked against every resale HDB has published since {HDB_DATA_START_YEAR}.{" "}
-              {numberInWords(standing)} of them still hold the top spot today.
+              {numberInWords(standing)} of them still held the top spot as of{" "}
+              <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
             </p>
             <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 sm:grid-cols-3">
               <Stat value={total} label="Block record prices" sub="highest for the flat type when sold" />
-              <Stat value={standing} label="Still the record today" sub="no higher sale since" />
+              <Stat
+                value={standing}
+                label="Still the record"
+                sub={<>no higher sale as of <time dateTime={asOfIso}>{ASOF_DISPLAY}</time></>}
+              />
               <Stat value={HDB_DATA_START_YEAR} label="Checked back to" sub="HDB's full resale history" />
             </div>
           </div>
@@ -191,7 +199,8 @@ export function HdbRecordPricesContent() {
             <p className={`mb-6 mt-3 ${INTRO}`}>
               When HomeUP sold each of these, it matched or beat every resale price HDB had on record
               for that flat type in that block, going back as far as {HDB_DATA_START_YEAR}. The ones
-              that have since been overtaken say by how much and when.
+              that have since been overtaken say by how much and when. Status is as of{" "}
+              <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
             </p>
             <HdbRecordFilters counts={{ all: total, standing, overtaken }}>
               {HDB_RECORD_CARDS.map((card) => (
@@ -289,7 +298,8 @@ export function HdbRecordPricesContent() {
                   {HDB_RECORD_DATA.millionDollarFlats2026}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-                  HDB flats HomeUP has sold at $1 million or more this year
+                  HDB flats HomeUP sold at $1 million or more in {SALES_YEAR} (as of{" "}
+                  <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>)
                   {PRICIEST_RECORD && PRICIEST_RECORD.price >= 1_000_000 ? (
                     <>
                       , including a{" "}
@@ -318,7 +328,8 @@ export function HdbRecordPricesContent() {
                     </strong>
                     , {LONGEST_STANDING_RECORD.flatType}. HomeUP sold it for more than any of the{" "}
                     {LONGEST_STANDING_RECORD.comparablesTotal} other {captionType(LONGEST_STANDING_RECORD)}{" "}
-                    flats resold in the block since {LONGEST_STANDING_RECORD.comparablesSinceYear}.
+                    flats resold in the block since {LONGEST_STANDING_RECORD.comparablesSinceYear}, as of{" "}
+                    <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
                   </p>
                 </div>
               )}
