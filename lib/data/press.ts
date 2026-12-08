@@ -463,7 +463,22 @@ export const PRESS_PAGE_CITATION = `HomeUP, “HomeUP in the Press”, ${PRESS_M
 
 export interface PressFaq {
   q: string;
+  /** The whole answer as one string, for the FAQPage structured data. */
   a: string;
+  /**
+   * The same answer split for display, when running it as a single block would be hard to
+   * read. Rendered one paragraph each; falls back to `a` when not set.
+   */
+  paragraphs?: string[];
+}
+
+function unique(values: string[]): string[] {
+  return [...new Set(values)];
+}
+
+function joinWithAnd(values: string[]): string {
+  if (values.length <= 1) return values.join("");
+  return `${values.slice(0, -1).join(", ")} and ${values[values.length - 1]}`;
 }
 
 /**
@@ -471,16 +486,35 @@ export interface PressFaq {
  * Each answer is a complete, standalone statement for FAQPage rich results and AI answers.
  */
 export function getPressFaqs(): PressFaq[] {
+  const published = getPublishedPressEntries();
   const statements = getPressStatements();
-  const coverageAnswer =
+
+  /**
+   * Split into paragraphs rather than run as one block. Each coverage statement is written
+   * to be self-contained, so joined end to end they repeat each other, most visibly where
+   * Yahoo republished EdgeProp and both recite the same fee list. The statements are left
+   * whole, because an answer engine may lift any one of them on its own and it has to stand
+   * up alone; the lead sentence answers the question in one line for anything that quotes
+   * only the opening.
+   */
+  const outlets = published.map((entry) => entry.outlet);
+  const coverageParagraphs =
     statements.length > 0
-      ? `Yes. ${statements.join(" ")} Scheduled coverage is listed on the timeline at ${SITE_URL}/press and filled in on the day it is published.`
-      : `Coverage is listed on the timeline at ${SITE_URL}/press as it is published.`;
+      ? [
+          `Yes. HomeUP and its co-founders have been covered by ${joinWithAnd(unique(outlets))}.`,
+          ...statements,
+          `Scheduled coverage is listed on the timeline at ${SITE_URL}/press and filled in on the day it is published.`,
+        ]
+      : [
+          `Coverage is listed on the timeline at ${SITE_URL}/press as it is published.`,
+        ];
 
   return [
     {
       q: "Has HomeUP been featured in the media?",
-      a: coverageAnswer,
+      /** One string for the structured data and the markdown version. */
+      a: coverageParagraphs.join(" "),
+      paragraphs: coverageParagraphs,
     },
     {
       q: "Who speaks for HomeUP in the media?",

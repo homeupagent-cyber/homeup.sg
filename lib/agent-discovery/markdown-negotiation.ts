@@ -109,7 +109,9 @@ Buyer representation for Singapore property purchases.
       if (entry.url) links.push(`[Source](${entry.url})`);
       return `${line} ${links.join(" · ")}`;
     });
-    const faqs = getPressFaqs().map((faq) => `### ${faq.q}\n\n${faq.a}`);
+    const faqs = getPressFaqs().map(
+      (faq) => `### ${faq.q}\n\n${(faq.paragraphs ?? [faq.a]).join("\n\n")}`,
+    );
     return `# HomeUP in the Press
 
 Media coverage of HomeUP, press releases, spokespeople and media resources. Last updated ${PRESS_META.lastUpdated}.

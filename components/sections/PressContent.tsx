@@ -543,7 +543,11 @@ export function PressContent() {
                   <h3 className="text-lg font-semibold text-neutral-900">
                     {faq.q}
                   </h3>
-                  <p className={`mt-3 ${PROSE}`}>{faq.a}</p>
+                  {(faq.paragraphs ?? [faq.a]).map((paragraph) => (
+                    <p key={paragraph} className={`mt-3 ${PROSE}`}>
+                      {paragraph}
+                    </p>
+                  ))}
                 </div>
               ))}
             </div>
