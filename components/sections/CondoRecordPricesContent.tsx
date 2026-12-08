@@ -78,12 +78,12 @@ export function CondoRecordPricesContent() {
           <>
             Each one matched or beat the highest price on URA&apos;s transaction register for a unit
             of that exact size in the same project, across new sale, sub sale and resale.{" "}
-            {numberInWords(standing)} of them still hold the top spot today.
+            {numberInWords(standing)} of them still held the top spot as of {asOf}.
           </>
         }
         stats={[
           { value: total, label: "Record prices when sold", sub: "highest for the unit size" },
-          { value: standing, label: "Still the record today", sub: "no higher sale since" },
+          { value: standing, label: "Still the record", sub: <>no higher sale as of {asOf}</> },
           { value: `${REGISTER_YEARS} yrs`, label: "Checked against", sub: "URA's full public register" },
         ]}
         crossLink={{ href: HDB_RECORD_PRICES_PATH, label: "HDB record prices" }}
@@ -99,7 +99,7 @@ export function CondoRecordPricesContent() {
           <>
             When HomeUP sold each of these, it matched or beat every transaction URA had on file for
             that unit size in that project. The ones that have since been overtaken say by whom and
-            when.
+            when. Status is as of {asOf}.
           </>
         }
       >
@@ -155,7 +155,7 @@ export function CondoRecordPricesContent() {
             <HighlightCard kicker="Highest $psf record" value={psfText(HIGHEST_PSF_RECORD.psf)}>
               <strong className="font-semibold text-neutral-900">{HIGHEST_PSF_RECORD.project}</strong>,{" "}
               {sqft(HIGHEST_PSF_RECORD)}, sold for {formatMoney(HIGHEST_PSF_RECORD.price)}: the highest
-              price on URA&apos;s record for a unit this size in the project.
+              price on URA&apos;s record for a unit this size in the project, as of {asOf}.
             </HighlightCard>
           )}
           {MOST_BEATEN_RECORD && (
@@ -165,7 +165,7 @@ export function CondoRecordPricesContent() {
               on URA&apos;s record
               {MOST_BEATEN_RECORD.comparablesSinceMonth &&
                 ` since ${formatMonth(MOST_BEATEN_RECORD.comparablesSinceMonth)}`}
-              .
+              , as of {asOf}.
             </HighlightCard>
           )}
         </HighlightGrid>

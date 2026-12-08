@@ -20,7 +20,7 @@ const INTRO = "max-w-3xl text-base leading-relaxed text-neutral-700";
 export interface HeroStat {
   value: ReactNode;
   label: string;
-  sub: string;
+  sub: ReactNode;
 }
 
 function Stat({ value, label, sub }: HeroStat) {
@@ -61,7 +61,9 @@ export function RecordPricesHero({
               <BadgeCheck className="h-4 w-4 shrink-0 text-primary-700 sm:h-[1.125rem] sm:w-[1.125rem]" aria-hidden="true" />
               <span>
                 <span className="text-primary-700">{verifiedAgainst}</span>{" "}
-                <span className="text-neutral-600">· Updated {updated}</span>
+                <span className="text-neutral-600">·</span>{" "}
+                {/* The data date stays bold and dark: every "still standing" claim on the page is only true as of this date. */}
+                <span className="font-bold text-neutral-900">Updated {updated}</span>
               </span>
             </p>
             <Link

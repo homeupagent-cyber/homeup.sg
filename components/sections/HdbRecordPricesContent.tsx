@@ -78,12 +78,12 @@ export function HdbRecordPricesContent() {
           <>
             Each one matched or beat the highest price ever paid for that flat type in that block,
             checked against every resale HDB has published since {HDB_DATA_START_YEAR}.{" "}
-            {numberInWords(standing)} of them still hold the top spot today.
+            {numberInWords(standing)} of them still held the top spot as of {asOf}.
           </>
         }
         stats={[
           { value: total, label: "Block record prices", sub: "highest for the flat type when sold" },
-          { value: standing, label: "Still the record today", sub: "no higher sale since" },
+          { value: standing, label: "Still the record", sub: <>no higher sale as of {asOf}</> },
           { value: HDB_DATA_START_YEAR, label: "Checked back to", sub: "HDB's full resale history" },
         ]}
         crossLink={{ href: CONDO_RECORD_PRICES_PATH, label: "Condo record prices" }}
@@ -99,7 +99,7 @@ export function HdbRecordPricesContent() {
           <>
             When HomeUP sold each of these, it matched or beat every resale price HDB had on record
             for that flat type in that block, going back as far as {HDB_DATA_START_YEAR}. The ones
-            that have since been overtaken say by how much and when.
+            that have since been overtaken say by how much and when. Status is as of {asOf}.
           </>
         }
       >
@@ -150,7 +150,7 @@ export function HdbRecordPricesContent() {
       <RecordSection id="h-notable" tone="muted" title="Also worth bragging about">
         <HighlightGrid>
           <HighlightCard kicker="Million-dollar flats" value={HDB_RECORD_DATA.millionDollarFlats2026}>
-            HDB flats HomeUP has sold at $1 million or more this year
+            HDB flats HomeUP sold at $1 million or more in {SALES_YEAR} (as of {asOf})
             {PRICIEST_RECORD && PRICIEST_RECORD.price >= 1_000_000 ? (
               <>
                 , including a{" "}
@@ -174,7 +174,8 @@ export function HdbRecordPricesContent() {
               </strong>
               , {LONGEST_STANDING_RECORD.flatType}. HomeUP sold it for more than any of the{" "}
               {LONGEST_STANDING_RECORD.comparablesTotal} other {captionType(LONGEST_STANDING_RECORD)}{" "}
-              flats resold in the block since {LONGEST_STANDING_RECORD.comparablesSinceYear}.
+              flats resold in the block since {LONGEST_STANDING_RECORD.comparablesSinceYear}, as of{" "}
+              {asOf}.
             </HighlightCard>
           )}
         </HighlightGrid>
