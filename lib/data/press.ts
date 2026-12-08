@@ -105,6 +105,36 @@ export interface PressEntry {
     alt: string;
     credit: string;
   };
+  /**
+   * Logo files and sizes for the homepage "As seen in" strip
+   * (`components/sections/MediaStrip.tsx`). Use only the files Tong Boon supplies in
+   * /public/images/press; never download, trace or redraw an outlet's logo. The `-mono`
+   * file is the logo in HomeUP dark brown, shown at rest; the `-colour` file is the
+   * outlet's own colours, shown on hover and keyboard focus.
+   */
+  stripLogo?: {
+    mono: string;
+    colour: string;
+    /** The PNG's own pixel size. Both files of a pair share it. */
+    width: number;
+    height: number;
+    /** Display height in px from 768 px wide up; the width follows the file's proportions. */
+    heightDesktop: number;
+    /** Display height in px below 768 px wide. */
+    heightMobile: number;
+    /** Position in the strip, lowest first. */
+    order: number;
+    /**
+     * Accessible name of the logo's link, also the single-colour logo's alt text, e.g.
+     * "HomeUP on CNA938". Never add "Sponsored" or similar wording here.
+     */
+    linkName: string;
+  };
+  /**
+   * Show this entry's logo in the homepage strip. Only published entries with a
+   * `stripLogo` appear. One logo per outlet: set this on one entry per outlet only.
+   */
+  showInStrip?: boolean;
 }
 
 export const PRESS_ENTRIES: PressEntry[] = [
@@ -144,6 +174,17 @@ export const PRESS_ENTRIES: PressEntry[] = [
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://www.businesstimes.com.sg/property/singapore-fixed-fee-property-advisory-homeup",
     urlLabel: "Read on The Business Times",
+    showInStrip: true,
+    stripLogo: {
+      mono: "/images/press/business-times-mono.png",
+      colour: "/images/press/business-times-colour.png",
+      width: 608,
+      height: 64,
+      heightDesktop: 16,
+      heightMobile: 14,
+      order: 4,
+      linkName: "HomeUP in The Business Times",
+    },
     archives: [
       {
         label: "Internet Archive, 7 December 2026",
@@ -173,6 +214,17 @@ export const PRESS_ENTRIES: PressEntry[] = [
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://www.edgeprop.sg/property-news/homeup-how-singapore-top-ranked-fixed-fee-agent-disrupts-2-percent-commission-model-with-flat-1999-fee-on-hdb-deals",
     urlLabel: "Read on EdgeProp",
+    showInStrip: true,
+    stripLogo: {
+      mono: "/images/press/edgeprop-mono.png",
+      colour: "/images/press/edgeprop-colour.png",
+      width: 799,
+      height: 283,
+      heightDesktop: 32,
+      heightMobile: 28,
+      order: 2,
+      linkName: "HomeUP in EdgeProp Singapore",
+    },
     /**
      * No `relatedLinks` entry for Yahoo: the republication has its own entry, and
      * `getSyndicatedCopies` derives the cross-link from `syndicatedFrom` on that entry,
@@ -212,6 +264,17 @@ export const PRESS_ENTRIES: PressEntry[] = [
     people: ["dennis-lim", "yeo-tong-boon"],
     url: "https://sg.news.yahoo.com/homeup-singapores-top-ranked-fixed-070000962.html",
     urlLabel: "Read on Yahoo News Singapore",
+    showInStrip: true,
+    stripLogo: {
+      mono: "/images/press/yahoo-news-mono.png",
+      colour: "/images/press/yahoo-news-colour.png",
+      width: 369,
+      height: 68,
+      heightDesktop: 22,
+      heightMobile: 19,
+      order: 3,
+      linkName: "HomeUP on Yahoo News",
+    },
     archives: [
       {
         label: "Internet Archive, 7 December 2026",
@@ -241,6 +304,17 @@ export const PRESS_ENTRIES: PressEntry[] = [
     people: ["yeo-tong-boon"],
     url: "https://www.melisten.sg/podcast/playlist/open-house-174966/coastal-cabana-jalan-loyang-besar-yeo-tong-boon-co-founder-homeupsg-3356056",
     urlLabel: "Listen on melisten",
+    showInStrip: true,
+    stripLogo: {
+      mono: "/images/press/cna938-mono.png",
+      colour: "/images/press/cna938-colour.png",
+      width: 239,
+      height: 372,
+      heightDesktop: 48,
+      heightMobile: 38,
+      order: 1,
+      linkName: "HomeUP on CNA938",
+    },
     relatedLinks: [
       {
         label: "Programme announcement by 99.co",
@@ -290,6 +364,27 @@ export function getPublishedPressEntryBySlug(
 ): PressEntry | undefined {
   const entry = getPressEntryBySlug(slug);
   return entry?.status === "published" ? entry : undefined;
+}
+
+/** The homepage strip renders nothing when fewer logos than this qualify. */
+export const STRIP_MIN_LOGOS = 2;
+
+export type StripEntry = PressEntry & {
+  stripLogo: NonNullable<PressEntry["stripLogo"]>;
+};
+
+/**
+ * Entries for the homepage "As seen in" strip: published, opted in with `showInStrip`
+ * and carrying a `stripLogo`, in `stripLogo.order`. An entry still "upcoming" stays out
+ * until it is published, so a logo never links to coverage that has not run.
+ */
+export function getStripEntries(): StripEntry[] {
+  return PRESS_ENTRIES.filter(
+    (entry): entry is StripEntry =>
+      entry.status === "published" &&
+      entry.showInStrip === true &&
+      entry.stripLogo !== undefined,
+  ).sort((a, b) => a.stripLogo.order - b.stripLogo.order);
 }
 
 /** Site-relative path of an entry's own page. */

@@ -5,7 +5,7 @@
 - **Save this file to:** `docs/briefs/2026-12-06-homepage-as-seen-in-strip.md`
 - **Repo:** `homeupagent-cyber/homeup.sg`, default branch `master`
 - **Approved design:** "Homepage strip v2" on the design canvas https://claude.ai/artifact/8dJYnLbF3duU4msxcnSq8Z (artboards "Homepage strip v2: flat row (desktop)" and "Homepage strip v2 on a phone")
-- **Run after:** `docs/briefs/2026-12-04-press-clippings.md`. This strip reads the same press data and links to the Press page, so build it on top of that work.
+- **Run after:** the Press page (`docs/briefs/2026-12-07-press-page.md`, merged to `master` on 8 December 2026 as `4d0a28c`). This strip reads the same press data and links to the Press page. The `2026-12-04-press-clippings.md` brief this line used to name was never added to the repo; the Press page work replaced it.
 
 ---
 
@@ -18,11 +18,11 @@ Outlets:
 | Outlet | Slug on the Press page | Status | Logo files (supplied) |
 |---|---|---|---|
 | CNA938 | `cna938-open-house-coastal-cabana` | Published | `cna938-mono.png`, `cna938-colour.png` |
-| EdgeProp Singapore | `edgeprop-2026-11` (or as renamed) | Waiting for link, headline and date | `edgeprop-mono.png`, `edgeprop-colour.png` |
-| Yahoo News Singapore | as created in the press-clippings work | Published, 2 December 2026 | `yahoo-news-mono.png`, `yahoo-news-colour.png` |
-| The Business Times | `business-times-2026-12` | Upcoming, December 2026 | `business-times-mono.png`, `business-times-colour.png` |
+| EdgeProp Singapore | `edgeprop-homeup-fixed-fee-2026-12` | Published, 2 December 2026 | `edgeprop-mono.png`, `edgeprop-colour.png` |
+| Yahoo News Singapore | `yahoo-news-homeup-fixed-fee-2026-12-02` | Published, 2 December 2026 (republishes the EdgeProp piece) | `yahoo-news-mono.png`, `yahoo-news-colour.png` |
+| The Business Times | `business-times-homeup-fixed-fees-2026-11-30` | Published, 30 November 2026 | `business-times-mono.png`, `business-times-colour.png` |
 
-A logo shows only when its Press entry is published, so at launch the strip shows CNA938 and Yahoo News, and the others appear as their details are filled in.
+Table corrected on 8 December 2026 against `lib/data/press.ts` on `master`; that file is the source of truth if the two ever disagree. A logo shows only when its Press entry is published. All four are published, so the strip launches with all four logos.
 
 ## 2. Non-negotiable rules
 
@@ -125,6 +125,8 @@ showInStrip?: boolean;
 Add `getStripEntries(): PressEntry[]`: entries with `status === "published"`, `showInStrip === true` and `stripLogo` set, in this fixed order: CNA938, EdgeProp, Yahoo News, The Business Times. Add `STRIP_MIN_LOGOS = 2`: the strip renders nothing below that.
 
 Fill in `stripLogo` and `showInStrip: true` for all four entries.
+
+As built (8 December 2026): `stripLogo` stores each PNG's pixel `width` and `height` in place of `aspect`, plus `order` (the strip's left-to-right position, so the order lives in the data rather than in a second list of outlets) and `linkName` (the accessible names from section 3). `lib/data/press.ts` documents each field.
 
 ## 8. Stage 2: the component
 
