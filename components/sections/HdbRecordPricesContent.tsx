@@ -1,3 +1,4 @@
+import { BadgeCheck } from "lucide-react";
 import { HdbRecordFilters } from "@/components/sections/HdbRecordFilters";
 import {
   ASOF_DISPLAY,
@@ -144,11 +145,14 @@ export function HdbRecordPricesContent() {
       <section aria-labelledby="h-hero" className="bg-white pb-12 pt-10 sm:pb-16 sm:pt-14">
         <div className="container-page">
           <div className="mx-auto max-w-4xl">
-            <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
+            {/* Same plain uppercase label as the site's Eyebrow, with a tick for the verification claim. */}
+            <p className="flex items-start gap-2 text-xs font-semibold uppercase leading-snug tracking-wider sm:text-sm">
+              <BadgeCheck className="h-4 w-4 shrink-0 text-primary-700 sm:h-[1.125rem] sm:w-[1.125rem]" aria-hidden="true" />
               <span>
-                Verified against HDB&apos;s resale records on data.gov.sg · Updated{" "}
-                <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>
+                <span className="text-primary-700">Verified against HDB&apos;s resale records on data.gov.sg</span>{" "}
+                <span className="text-neutral-600">
+                  · Updated <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>
+                </span>
               </span>
             </p>
             <h1
