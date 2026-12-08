@@ -1,6 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getAllAgentSlugs } from "@/lib/data/agents";
 import { PLAYBOOK_TOPICS } from "@/lib/data/playbook";
+import {
+  getPublishedPressEntries,
+  pressEntryUrl,
+  PRESS_META,
+} from "@/lib/data/press";
 import { getAllListingSlugsServer } from "@/lib/listings/server-queries";
 import { getPlaybookArticleSitemapEntries } from "@/lib/playbook/sitemap-entries";
 import { getWatchPageSitemapEntries } from "@/lib/playbook/server-queries";
@@ -18,40 +23,129 @@ function coreSitemapEntries(now: Date): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  /**
+   * One URL per published piece of coverage. `lastModified` is the date the press data was
+   * last verified, not today's date: a coverage record does not change when the site is
+   * rebuilt, and claiming it did would be a false freshness signal.
+   */
+  const pressEntryPages = getPublishedPressEntries().map((entry) => ({
+    url: pressEntryUrl(entry),
+    lastModified: new Date(PRESS_META.lastUpdatedIso),
+    changeFrequency: "yearly" as const,
+    priority: 0.55,
+  }));
+
   return [
-    { url: SITE_URL, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
-    { url: `${SITE_URL}/sell`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/sell-hdb`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${SITE_URL}/sell-condo`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${SITE_URL}/sell-landed`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    {
+      url: SITE_URL,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1.0,
+    },
+    {
+      url: `${SITE_URL}/sell`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/sell-hdb`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/sell-condo`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/sell-landed`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
     {
       url: `${SITE_URL}${HDB_RECORD_PRICES_PATH}`,
       lastModified: new Date(HDB_RECORD_DATA.asOf),
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    { url: `${SITE_URL}/buy`, lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: `${SITE_URL}/buy-hdb`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE_URL}/buy-condo-landed`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE_URL}/buy-new-launch`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${SITE_URL}/listings`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE_URL}/agents`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
+    {
+      url: `${SITE_URL}/buy`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/buy-hdb`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/buy-condo-landed`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/buy-new-launch`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/listings`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/agents`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.75,
+    },
     ...agentPages,
-    { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.75 },
+    {
+      url: `${SITE_URL}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.75,
+    },
     {
       url: `${SITE_URL}/track-record`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
-    { url: `${SITE_URL}/playbook`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    {
+      url: `${SITE_URL}/press`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    ...pressEntryPages,
+    {
+      url: `${SITE_URL}/playbook`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
     ...PLAYBOOK_TOPICS.map((topic) => ({
       url: `${SITE_URL}/playbook/topic/${topic}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.65,
     })),
-    { url: `${SITE_URL}/privacy-policy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    {
+      url: `${SITE_URL}/privacy-policy`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
   ];
 }
 
@@ -61,7 +155,9 @@ function playbookSitemapEntries(
 ): MetadataRoute.Sitemap {
   return articles.map((article) => ({
     url: `${SITE_URL}/playbook/${article.slug}`,
-    lastModified: article.updatedAt ? new Date(article.updatedAt) : fallbackDate,
+    lastModified: article.updatedAt
+      ? new Date(article.updatedAt)
+      : fallbackDate,
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
@@ -95,7 +191,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.75,
     }));
   } catch (error) {
-    console.error("sitemap: listing slug fetch failed, serving core URLs only", error);
+    console.error(
+      "sitemap: listing slug fetch failed, serving core URLs only",
+      error,
+    );
   }
 
   try {

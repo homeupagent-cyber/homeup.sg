@@ -14,6 +14,7 @@ import {
   Search,
   Star,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -186,6 +187,7 @@ function DisplayPlacementPicker({
 const emptyForm = {
   title: "",
   videoUrl: "",
+  thumbnail: "",
   slug: "",
   featuredInDisplayA: false,
   featuredInDisplayB: false,
@@ -206,6 +208,98 @@ function validateVideoUrl(url: string): string | null {
     return "Use a TikTok or YouTube link (watch, Shorts, or tiktok.com/@handle/video/…).";
   }
   return null;
+}
+
+/** Upload a cover image to our own storage. TikTok no longer shares covers with other
+ *  sites, and its old cover links expire, so a TikTok video needs one uploaded here. */
+function CoverPicker({
+  videoUrl,
+  value,
+  onChange,
+  disabled,
+}: {
+  videoUrl: string;
+  value: string;
+  onChange: (url: string) => void;
+  disabled?: boolean;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const platform = getVideoPlatform(videoUrl.trim());
+  const preview = value ? resolveVideoThumbnailCandidatesForDisplay(value, videoUrl)[0] : "";
+
+  async function handleFile(file: File | undefined) {
+    if (!file) return;
+    setUploadError(null);
+    if (platform === "unknown") {
+      setUploadError("Paste the video URL first, so the cover is saved against the right video.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("videoUrl", videoUrl.trim());
+      const res = await fetch("/api/admin/agent-videos/cover", { method: "POST", body });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Upload failed");
+      onChange(String(data.url));
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  return (
+    <div className="mt-4">
+      <p className="mb-1.5 block text-sm font-semibold text-neutral-900">
+        Cover image{" "}
+        <span className="font-normal text-neutral-500">
+          {platform === "youtube" ? "(optional, YouTube covers load on their own)" : "(needed for TikTok)"}
+        </span>
+      </p>
+      <div className="flex items-center gap-4">
+        <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-neutral-200">
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full items-center justify-center px-1 text-center text-[10px] font-semibold uppercase text-neutral-400">
+              No cover
+            </div>
+          )}
+        </div>
+        <div className="min-w-0">
+          <label
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-50",
+              (disabled || uploading) && "pointer-events-none opacity-60",
+            )}
+          >
+            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {uploading ? "Uploading…" : value ? "Replace cover" : "Upload cover"}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={disabled || uploading}
+              onChange={(e) => {
+                void handleFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <p className="mt-1.5 text-xs text-neutral-500">
+            {platform === "youtube"
+              ? "Only needed to replace YouTube's own cover. JPG or PNG, up to 5 MB."
+              : "TikTok no longer shares covers with other websites. Save the cover or a still from the video (portrait, JPG or PNG, up to 5 MB) and upload it here."}
+          </p>
+          {uploadError && <p className="mt-1 text-xs text-red-600">{uploadError}</p>}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function FormSection({
@@ -248,7 +342,10 @@ export function AgentVideosTab() {
   const [editForm, setEditForm] = useState({
     title: "",
     videoUrl: "",
+    thumbnail: "",
+    originalThumbnail: "",
     slug: "",
+    originalSlug: "",
     featuredInDisplayA: false,
     featuredInDisplayB: false,
     category: "others" as AgentVideoCategory,
@@ -355,6 +452,7 @@ export function AgentVideosTab() {
           agentSlug,
           title: form.title.trim(),
           videoUrl: form.videoUrl.trim(),
+          thumbnail: form.thumbnail,
           slug: form.slug.trim(),
           featuredInDisplayA: form.featuredInDisplayA,
           featuredInDisplayB: form.featuredInDisplayB,
@@ -379,7 +477,10 @@ export function AgentVideosTab() {
     setEditForm({
       title: video.title,
       videoUrl: video.video_url,
+      thumbnail: video.thumbnail ?? "",
+      originalThumbnail: video.thumbnail ?? "",
       slug: video.slug ?? "",
+      originalSlug: video.slug ?? "",
       featuredInDisplayA: video.featured_in_display_a,
       featuredInDisplayB: video.featured_in_display_b,
       category: (video.category as AgentVideoCategory) ?? "others",
@@ -422,7 +523,13 @@ export function AgentVideosTab() {
           id,
           title: editForm.title.trim(),
           videoUrl: editForm.videoUrl.trim(),
-          slug: editForm.slug.trim(),
+          ...(editForm.thumbnail !== editForm.originalThumbnail
+            ? { thumbnail: editForm.thumbnail }
+            : {}),
+          // Older videos have no custom link; only send it when it was changed.
+          ...(editForm.slug.trim() !== editForm.originalSlug.trim()
+            ? { slug: editForm.slug.trim() }
+            : {}),
           featuredInDisplayA: editForm.featuredInDisplayA,
           featuredInDisplayB: editForm.featuredInDisplayB,
           category: editForm.category,
@@ -676,6 +783,13 @@ export function AgentVideosTab() {
             </div>
           </div>
 
+          <CoverPicker
+            videoUrl={form.videoUrl}
+            value={form.thumbnail}
+            onChange={(url) => setForm((current) => ({ ...current, thumbnail: url }))}
+            disabled={saving}
+          />
+
           <DisplayPlacementPicker
             featuredInDisplayA={form.featuredInDisplayA}
             featuredInDisplayB={form.featuredInDisplayB}
@@ -899,6 +1013,14 @@ export function AgentVideosTab() {
                           </p>
                         </div>
                       </div>
+                      <CoverPicker
+                        videoUrl={editForm.videoUrl}
+                        value={editForm.thumbnail}
+                        onChange={(url) =>
+                          setEditForm((current) => ({ ...current, thumbnail: url }))
+                        }
+                        disabled={saving}
+                      />
                       <DisplayPlacementPicker
                         featuredInDisplayA={editForm.featuredInDisplayA}
                         featuredInDisplayB={editForm.featuredInDisplayB}
@@ -910,6 +1032,11 @@ export function AgentVideosTab() {
                         }
                         disabled={saving}
                       />
+                      {error && (
+                        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                          {error}
+                        </p>
+                      )}
                       <div className="flex flex-wrap gap-2">
                         <Button type="button" size="sm" disabled={saving} onClick={() => saveEdit(video.id)}>
                           Save changes
@@ -928,13 +1055,20 @@ export function AgentVideosTab() {
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                       <div className="flex min-w-0 flex-1 items-start gap-4">
                         <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100 ring-1 ring-neutral-200">
-                          {thumb ? (
+                          <div className="flex h-full items-center justify-center px-1 text-center text-[10px] font-semibold uppercase text-neutral-400">
+                            {platform === "youtube" ? "YouTube" : "No cover"}
+                          </div>
+                          {thumb && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={thumb} alt="" className="h-full w-full object-cover" />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-[10px] font-semibold uppercase text-neutral-400">
-                              {platform === "youtube" ? "YouTube" : "TikTok"}
-                            </div>
+                            <img
+                              key={thumb}
+                              src={thumb}
+                              alt=""
+                              className="absolute inset-0 h-full w-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                            />
                           )}
                         </div>
                         <div className="min-w-0">
