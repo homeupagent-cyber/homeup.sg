@@ -66,7 +66,8 @@ export function HdbRecordPricesContent() {
     <>
       {/* 1. Hero */}
       <RecordPricesHero
-        eyebrow={<>Verified against HDB&apos;s resale records on data.gov.sg · Updated {asOf}</>}
+        verifiedAgainst={<>Verified against HDB&apos;s resale records on data.gov.sg</>}
+        updated={asOf}
         title={
           <>
             <span className="text-amber-700">{total}</span> of our {SALES_YEAR} HDB sales set the

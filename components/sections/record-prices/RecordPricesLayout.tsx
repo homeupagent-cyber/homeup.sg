@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BadgeCheck } from "lucide-react";
 import { RecordCard } from "@/components/sections/record-prices/RecordCard";
 import { RecordFilters } from "@/components/sections/record-prices/RecordFilters";
 import type { RecordCardData, RecordFaq } from "@/lib/data/record-prices-shared";
@@ -34,13 +34,17 @@ function Stat({ value, label, sub }: HeroStat) {
 }
 
 export function RecordPricesHero({
-  eyebrow,
+  verifiedAgainst,
+  updated,
   title,
   sub,
   stats,
   crossLink,
 }: {
-  eyebrow: ReactNode;
+  /** "Verified against ...": the source the records were checked against. */
+  verifiedAgainst: ReactNode;
+  /** The as-of date, usually a <time> element. */
+  updated: ReactNode;
   title: ReactNode;
   sub: ReactNode;
   stats: HeroStat[];
@@ -52,9 +56,13 @@ export function RecordPricesHero({
       <div className="container-page">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-700">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />
-              <span>{eyebrow}</span>
+            {/* Same plain uppercase label as the site's Eyebrow, with a tick for the verification claim. */}
+            <p className="flex items-start gap-2 text-xs font-semibold uppercase leading-snug tracking-wider sm:text-sm">
+              <BadgeCheck className="h-4 w-4 shrink-0 text-primary-700 sm:h-[1.125rem] sm:w-[1.125rem]" aria-hidden="true" />
+              <span>
+                <span className="text-primary-700">{verifiedAgainst}</span>{" "}
+                <span className="text-neutral-600">· Updated {updated}</span>
+              </span>
             </p>
             <Link
               href={crossLink.href}

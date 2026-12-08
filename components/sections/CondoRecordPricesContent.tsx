@@ -66,7 +66,8 @@ export function CondoRecordPricesContent() {
     <>
       {/* 1. Hero */}
       <RecordPricesHero
-        eyebrow={<>Verified against URA&apos;s public transaction register · Updated {asOf}</>}
+        verifiedAgainst={<>Verified against URA&apos;s public transaction register</>}
+        updated={asOf}
         title={
           <>
             <span className="text-amber-700">{total}</span> of our {CONDO_SALES_YEAR} condo sales were
