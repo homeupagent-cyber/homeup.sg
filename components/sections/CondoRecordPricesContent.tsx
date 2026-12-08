@@ -24,6 +24,7 @@ import {
   CONDO_SALES_YEAR,
   HIGHEST_PSF_RECORD,
   MOST_BEATEN_RECORD,
+  PROJECT_HIGH,
   REGISTER_MONTHS,
   REGISTER_YEARS,
   condoPreviousBest,
@@ -155,7 +156,7 @@ export function CondoRecordPricesContent() {
 
       {/* 4. Also worth bragging about */}
       <RecordSection id="h-notable" tone="muted" title="Also worth bragging about">
-        <HighlightGrid>
+        <HighlightGrid columns={[HIGHEST_PSF_RECORD, MOST_BEATEN_RECORD, PROJECT_HIGH].filter(Boolean).length === 3 ? 3 : 2}>
           {HIGHEST_PSF_RECORD && (
             <HighlightCard kicker="Highest $psf record" value={psfText(HIGHEST_PSF_RECORD.psf)}>
               <strong className="font-semibold text-neutral-900">{HIGHEST_PSF_RECORD.project}</strong>,{" "}
@@ -171,6 +172,19 @@ export function CondoRecordPricesContent() {
               {sqft(MOST_BEATEN_RECORD)}. In {formatMonth(MOST_BEATEN_RECORD.saleMonth)}, HomeUP sold it
               for more than {earlierSalesPhrase(MOST_BEATEN_RECORD)} on URA&apos;s register since{" "}
               {formatMonth(MOST_BEATEN_RECORD.comparablesSinceMonth)}.
+            </HighlightCard>
+          )}
+          {/* Not a record (no earlier sale of the same size), so it is never counted in the total. */}
+          {PROJECT_HIGH && (
+            <HighlightCard kicker="Highest price in the project" value={formatMoney(PROJECT_HIGH.price)}>
+              <strong className="font-semibold text-neutral-900">{PROJECT_HIGH.project}</strong>,{" "}
+              {formatNumber(PROJECT_HIGH.sizeSqft)} sqft. When HomeUP sold it in{" "}
+              {formatMonth(PROJECT_HIGH.saleMonth)}, it was the highest price paid for any unit at{" "}
+              {PROJECT_HIGH.project} on URA&apos;s register since{" "}
+              {formatMonth(PROJECT_HIGH.comparablesSinceMonth)}. The previous highest was{" "}
+              {formatMoney(PROJECT_HIGH.priorBest.price)}, for a{" "}
+              {formatNumber(PROJECT_HIGH.priorBest.sizeSqft)} sqft unit in{" "}
+              {formatMonth(PROJECT_HIGH.priorBest.month)}.
             </HighlightCard>
           )}
         </HighlightGrid>

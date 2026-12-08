@@ -410,5 +410,23 @@
         "month": "2023-03"
       }
     }
+  ],
+  "projectHighs": [
+    {
+      "id": "thomson-grove-2896",
+      "project": "Thomson Grove",
+      "street": "Yio Chu Kang Road",
+      "sizeSqft": 2896,
+      "price": 4180000,
+      "psf": 1444,
+      "saleMonth": "2026-02",
+      "comparablesBeforeSale": 19,
+      "comparablesSinceMonth": "2022-07",
+      "priorBest": {
+        "price": 2910000,
+        "month": "2024-01",
+        "sizeSqft": 2153
+      }
+    }
   ]
 }

@@ -234,8 +234,10 @@ export function HighlightCard({
   );
 }
 
-export function HighlightGrid({ children }: { children: ReactNode }) {
-  return <div className="mt-6 grid gap-4 md:grid-cols-2">{children}</div>;
+export function HighlightGrid({ children, columns = 2 }: { children: ReactNode; columns?: 2 | 3 }) {
+  return (
+    <div className={`mt-6 grid gap-4 md:grid-cols-2 ${columns === 3 ? "lg:grid-cols-3" : ""}`}>{children}</div>
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -46,6 +46,28 @@ export interface CondoRecord {
   tiedWith?: PricePoint & { note?: string };
 }
 
+/**
+ * A sale that was the highest price paid for ANY unit in its project when sold, but not a
+ * same-size record (usually the first sale of a large unit type). Shown only in the
+ * "Highest price in the project" highlight, never counted as a record.
+ */
+export interface CondoProjectHigh {
+  id: string;
+  project: string;
+  street: string;
+  sizeSqft: number;
+  price: number;
+  psf: number;
+  /** "YYYY-MM" */
+  saleMonth: string;
+  /** Sales of any size in this project on URA's register dated before ours (earlier months). */
+  comparablesBeforeSale: number;
+  /** "YYYY-MM" of the earliest of those sales. */
+  comparablesSinceMonth: string;
+  /** The highest of those earlier sales, with its size. */
+  priorBest: PricePoint & { sizeSqft: number };
+}
+
 export interface CondoRecordData {
   /** "YYYY-MM-DD": the day the figures were checked against URA's register. */
   asOf: string;
@@ -55,6 +77,7 @@ export interface CondoRecordData {
     internal: string;
   };
   records: CondoRecord[];
+  projectHighs?: CondoProjectHigh[];
 }
 
 export const CONDO_RECORD_DATA = raw as CondoRecordData;
@@ -213,6 +236,11 @@ export const HIGHEST_PSF_RECORD = firstByMax(outrightRecords, (r) => r.psf);
 
 /** Most earlier sales beaten among outright records (Symphony Suites in the December 2026 data). */
 export const MOST_BEATEN_RECORD = firstByMax(outrightRecords, (r) => r.comparablesBeforeSale);
+
+/** The highest-priced project high, for the "Highest price in the project" card. */
+export const PROJECT_HIGH: CondoProjectHigh | undefined = [...(CONDO_RECORD_DATA.projectHighs ?? [])].sort(
+  (a, b) => b.price - a.price,
+)[0];
 
 /** "all 41 earlier 786 sqft sales", for the "Most sales beaten" card. */
 export function earlierSalesPhrase(record: CondoRecord): string {
