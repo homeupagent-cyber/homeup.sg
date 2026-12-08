@@ -44,7 +44,7 @@ export function PlaybookExternalVideoPanel({
             href={watchUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-primary-700"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-700 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-primary-800"
           >
             <Play className="h-4 w-4 fill-current" />
             {watchLabel}

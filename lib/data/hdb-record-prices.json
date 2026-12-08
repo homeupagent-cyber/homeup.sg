@@ -1,0 +1,508 @@
+{
+  "asOf": "2026-12-02",
+  "dataThroughMonth": "2026-11",
+  "sources": {
+    "hdb": {
+      "name": "HDB resale flat prices (data.gov.sg), all five datasets, Jan 1990 onwards",
+      "url": "https://data.gov.sg/collections/189/view"
+    },
+    "internal": "HomeUP 2026 closings tracker, seller-side HDB sales only"
+  },
+  "millionDollarFlats2026": 21,
+  "records": [
+    {
+      "id": "635-ang-mo-kio-ave-6",
+      "block": "635",
+      "street": "Ang Mo Kio Ave 6",
+      "displayName": "635 Ang Mo Kio Ave 6",
+      "flatType": "3-room",
+      "hdbFlatType": "3 ROOM",
+      "storeyRange": "Level 4 to 6",
+      "price": 450000,
+      "otpMonth": "2026-07",
+      "registeredMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 195,
+      "comparablesSinceYear": 1990,
+      "priorBest": {
+        "price": 433000,
+        "month": "2024-10"
+      }
+    },
+    {
+      "id": "142-lorong-ah-soo",
+      "block": "142",
+      "street": "Lorong Ah Soo",
+      "displayName": "142 Lorong Ah Soo",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 10 to 12",
+      "price": 635000,
+      "otpMonth": "2026-10",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 131,
+      "comparablesSinceYear": 1990,
+      "priorBest": {
+        "price": 615000,
+        "month": "2023-11"
+      }
+    },
+    {
+      "id": "134-bedok-reservoir-road",
+      "block": "134",
+      "street": "Bedok Reservoir Road",
+      "displayName": "134 Bedok Reservoir Road",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 10 to 12",
+      "price": 588888,
+      "otpMonth": "2026-05",
+      "registeredMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 130,
+      "comparablesSinceYear": 1991,
+      "priorBest": {
+        "price": 585000,
+        "month": "2025-08"
+      }
+    },
+    {
+      "id": "408-hougang-ave-10",
+      "block": "408",
+      "street": "Hougang Ave 10",
+      "displayName": "408 Hougang Ave 10",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 10 to 12",
+      "price": 770000,
+      "otpMonth": "2026-09",
+      "registeredMonth": "2026-10",
+      "status": "record",
+      "comparablesBeforeSale": 126,
+      "comparablesSinceYear": 1990,
+      "priorBest": {
+        "price": 765000,
+        "month": "2024-12"
+      }
+    },
+    {
+      "id": "614-yishun-st-61",
+      "block": "614",
+      "street": "Yishun St 61",
+      "displayName": "614 Yishun St 61",
+      "flatType": "Executive maisonette",
+      "hdbFlatType": "EXECUTIVE",
+      "storeyRange": "Level 4 to 6",
+      "price": 910000,
+      "otpMonth": "2026-08",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 123,
+      "comparablesSinceYear": 1991,
+      "priorBest": {
+        "price": 828000,
+        "month": "2025-06"
+      }
+    },
+    {
+      "id": "115-bedok-reservoir-road",
+      "block": "115",
+      "street": "Bedok Reservoir Road",
+      "displayName": "115 Bedok Reservoir Road",
+      "flatType": "Executive maisonette",
+      "hdbFlatType": "EXECUTIVE",
+      "storeyRange": "Level 10 to 12",
+      "price": 990000,
+      "otpMonth": "2026-07",
+      "registeredMonth": "2026-09",
+      "status": "tie",
+      "comparablesBeforeSale": 121,
+      "comparablesSinceYear": 1990,
+      "priorBest": {
+        "price": 990000,
+        "month": "2026-02"
+      }
+    },
+    {
+      "id": "645-jalan-tenaga",
+      "block": "645",
+      "street": "Jalan Tenaga",
+      "displayName": "645 Jalan Tenaga",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 7 to 9",
+      "price": 880000,
+      "otpMonth": "2026-09",
+      "registeredMonth": "2026-10",
+      "status": "record",
+      "comparablesBeforeSale": 83,
+      "comparablesSinceYear": 1996,
+      "priorBest": {
+        "price": 873000,
+        "month": "2026-02"
+      }
+    },
+    {
+      "id": "818-tampines-st-81",
+      "block": "818",
+      "street": "Tampines St 81",
+      "displayName": "818 Tampines St 81",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 1 to 3",
+      "price": 655000,
+      "otpMonth": "2026-04",
+      "registeredMonth": "2026-05",
+      "status": "record",
+      "comparablesBeforeSale": 63,
+      "comparablesSinceYear": 1990,
+      "priorBest": {
+        "price": 605000,
+        "month": "2024-01"
+      }
+    },
+    {
+      "id": "940-hougang-st-92",
+      "block": "940",
+      "street": "Hougang St 92",
+      "displayName": "940 Hougang St 92",
+      "flatType": "Executive apartment",
+      "hdbFlatType": "EXECUTIVE",
+      "storeyRange": "Level 4 to 6",
+      "price": 1021888,
+      "otpMonth": "2026-09",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 57,
+      "comparablesSinceYear": 2002,
+      "priorBest": {
+        "price": 990000,
+        "month": "2026-09"
+      }
+    },
+    {
+      "id": "339-tampines-st-33",
+      "block": "339",
+      "street": "Tampines St 33",
+      "displayName": "339 Tampines St 33",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 4 to 6",
+      "price": 780000,
+      "otpMonth": "2026-08",
+      "registeredMonth": "2026-09",
+      "status": "record",
+      "comparablesBeforeSale": 43,
+      "comparablesSinceYear": 1999,
+      "priorBest": {
+        "price": 735000,
+        "month": "2025-08"
+      }
+    },
+    {
+      "id": "471b-upper-serangoon-cres",
+      "block": "471B",
+      "street": "Upper Serangoon Cres",
+      "displayName": "471B Upper Serangoon Cres",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 10 to 12",
+      "price": 720000,
+      "otpMonth": "2026-09",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 40,
+      "comparablesSinceYear": 2019,
+      "priorBest": {
+        "price": 710000,
+        "month": "2026-09"
+      }
+    },
+    {
+      "id": "919-hougang-ave-4",
+      "block": "919",
+      "street": "Hougang Ave 4",
+      "displayName": "919 Hougang Ave 4",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 13 to 15",
+      "price": 640000,
+      "otpMonth": "2026-06",
+      "registeredMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 39,
+      "comparablesSinceYear": 2002,
+      "priorBest": {
+        "price": 630000,
+        "month": "2025-08"
+      }
+    },
+    {
+      "id": "986b-buangkok-crescent",
+      "block": "986B",
+      "street": "Buangkok Crescent",
+      "displayName": "986B Buangkok Crescent",
+      "flatType": "3-room",
+      "hdbFlatType": "3 ROOM",
+      "storeyRange": "Level 13 to 15",
+      "price": 526000,
+      "otpMonth": "2026-04",
+      "registeredMonth": "2026-06",
+      "status": "record",
+      "comparablesBeforeSale": 35,
+      "comparablesSinceYear": 2016,
+      "priorBest": {
+        "price": 525000,
+        "month": "2025-03"
+      }
+    },
+    {
+      "id": "1f-cantonment-road",
+      "block": "1F",
+      "street": "Cantonment Road",
+      "displayName": "1F Cantonment Road",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 19 to 21",
+      "price": 1555000,
+      "otpMonth": "2026-04",
+      "registeredMonth": "2026-06",
+      "status": "record",
+      "comparablesBeforeSale": 28,
+      "comparablesSinceYear": 2015,
+      "priorBest": {
+        "price": 1540000,
+        "month": "2024-10"
+      }
+    },
+    {
+      "id": "812b-choa-chu-kang-ave-7",
+      "block": "812B",
+      "street": "Choa Chu Kang Ave 7",
+      "displayName": "812B Choa Chu Kang Ave 7",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 7 to 9",
+      "price": 638000,
+      "otpMonth": "2026-04",
+      "registeredMonth": "2026-05",
+      "status": "record",
+      "comparablesBeforeSale": 22,
+      "comparablesSinceYear": 2021,
+      "priorBest": {
+        "price": 575000,
+        "month": "2025-07"
+      }
+    },
+    {
+      "id": "9-joo-seng-road",
+      "block": "9",
+      "street": "Joo Seng Road",
+      "displayName": "9 Joo Seng Road",
+      "flatType": "3-room",
+      "hdbFlatType": "3 ROOM",
+      "storeyRange": "Level 13 to 15",
+      "price": 745000,
+      "otpMonth": "2026-07",
+      "registeredMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 15,
+      "comparablesSinceYear": 2021,
+      "priorBest": {
+        "price": 668888,
+        "month": "2024-06"
+      }
+    },
+    {
+      "id": "440c-clementi-ave-3",
+      "block": "440C",
+      "street": "Clementi Ave 3",
+      "displayName": "440C Clementi Ave 3",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 34 to 36",
+      "price": 1520000,
+      "otpMonth": "2026-04",
+      "registeredMonth": "2026-06",
+      "status": "record",
+      "comparablesBeforeSale": 15,
+      "comparablesSinceYear": 2020,
+      "priorBest": {
+        "price": 1400000,
+        "month": "2025-01"
+      }
+    },
+    {
+      "id": "278a-compassvale-bow",
+      "block": "278A",
+      "street": "Compassvale Bow",
+      "displayName": "278A Compassvale Bow",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 16 to 18",
+      "price": 918000,
+      "otpMonth": "2026-10",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 15,
+      "comparablesSinceYear": 2021,
+      "priorBest": {
+        "price": 808000,
+        "month": "2025-01"
+      }
+    },
+    {
+      "id": "113a-alkaff-crescent",
+      "block": "113A",
+      "street": "Alkaff Crescent",
+      "displayName": "113A Alkaff Crescent",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 13 to 15",
+      "price": 1205000,
+      "otpMonth": "2026-08",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 9,
+      "comparablesSinceYear": 2026,
+      "priorBest": {
+        "price": 1160000,
+        "month": "2026-11"
+      }
+    },
+    {
+      "id": "430a-yishun-ave-11",
+      "block": "430A",
+      "street": "Yishun Ave 11",
+      "displayName": "430A Yishun Ave 11",
+      "flatType": "3-room",
+      "hdbFlatType": "3 ROOM",
+      "storeyRange": "Level 7 to 9",
+      "price": 505000,
+      "otpMonth": "2026-07",
+      "registeredMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 8,
+      "comparablesSinceYear": 2019,
+      "priorBest": {
+        "price": 497000,
+        "month": "2025-04"
+      }
+    },
+    {
+      "id": "614b-tampines-north-drive-1",
+      "block": "614B",
+      "street": "Tampines North Drive 1",
+      "displayName": "614B Tampines North Drive 1",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 13 to 15",
+      "price": 962500,
+      "otpMonth": "2026-06",
+      "registeredMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 8,
+      "comparablesSinceYear": 2025,
+      "priorBest": {
+        "price": 950000,
+        "month": "2026-03"
+      }
+    },
+    {
+      "id": "524-woodlands-drive-14",
+      "block": "524",
+      "street": "Woodlands Drive 14",
+      "displayName": "524 Woodlands Drive 14",
+      "flatType": "Executive apartment",
+      "hdbFlatType": "EXECUTIVE",
+      "storeyRange": "Level 10 to 12",
+      "price": 848000,
+      "otpMonth": "2026-06",
+      "registeredMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 2,
+      "comparablesSinceYear": 2013,
+      "priorBest": {
+        "price": 545000,
+        "month": "2020-07"
+      }
+    },
+    {
+      "id": "8-lorong-7-toa-payoh",
+      "block": "8",
+      "street": "Lorong 7 Toa Payoh",
+      "displayName": "8 Lorong 7 Toa Payoh",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 7 to 9",
+      "price": 706888,
+      "otpMonth": "2026-02",
+      "registeredMonth": "2026-03",
+      "status": "record",
+      "comparablesBeforeSale": 2,
+      "comparablesSinceYear": 2001,
+      "priorBest": {
+        "price": 328000,
+        "month": "2001-07"
+      }
+    },
+    {
+      "id": "626a-tampines-st-61",
+      "block": "626A",
+      "street": "Tampines St 61",
+      "displayName": "626A Tampines St 61",
+      "flatType": "5-room",
+      "hdbFlatType": "5 ROOM",
+      "storeyRange": "Level 10 to 12",
+      "price": 985000,
+      "otpMonth": "2026-09",
+      "registeredMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 2,
+      "comparablesSinceYear": 2026,
+      "priorBest": {
+        "price": 965000,
+        "month": "2026-11"
+      }
+    },
+    {
+      "id": "643-yishun-st-61",
+      "block": "643",
+      "street": "Yishun St 61",
+      "displayName": "643 Yishun St 61",
+      "flatType": "Executive maisonette",
+      "hdbFlatType": "EXECUTIVE",
+      "storeyRange": "Level 4 to 6",
+      "price": 849000,
+      "otpMonth": "2026-07",
+      "registeredMonth": "2026-09",
+      "status": "record",
+      "comparablesBeforeSale": 166,
+      "comparablesSinceYear": 1990,
+      "priorBest": {
+        "price": 840000,
+        "month": "2025-11"
+      }
+    },
+    {
+      "id": "176c-edgefield-plains",
+      "block": "176C",
+      "street": "Edgefield Plains",
+      "displayName": "176C Edgefield Plains",
+      "flatType": "4-room",
+      "hdbFlatType": "4 ROOM",
+      "storeyRange": "Level 10 to 12",
+      "price": 568000,
+      "otpMonth": "2026-06",
+      "registeredMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 13,
+      "comparablesSinceYear": 2009,
+      "priorBest": {
+        "price": 510000,
+        "month": "2013-03"
+      }
+    }
+  ]
+}

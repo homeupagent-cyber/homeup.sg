@@ -170,7 +170,7 @@ export function FilterSheetFooter({ onClear, onApply }: FilterSheetFooterProps) 
       <button
         type="button"
         onClick={onApply}
-        className="flex-1 cursor-pointer rounded-full bg-primary-600 py-3 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-primary-700"
+        className="flex-1 cursor-pointer rounded-full bg-primary-700 py-3 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-primary-800"
       >
         Apply
       </button>

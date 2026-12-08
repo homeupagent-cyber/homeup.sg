@@ -66,7 +66,7 @@ export function CrashFallback({
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
+          className="rounded-lg bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-800"
         >
           Try again
         </button>

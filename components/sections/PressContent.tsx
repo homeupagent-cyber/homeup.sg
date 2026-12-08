@@ -573,7 +573,7 @@ export function PressContent() {
               href={WHATSAPP_PRESS}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-800"
             >
               <WhatsAppIcon className="h-4 w-4 shrink-0" />
               WhatsApp the press line

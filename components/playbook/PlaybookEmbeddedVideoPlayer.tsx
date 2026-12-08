@@ -63,7 +63,7 @@ export function PlaybookExternalWatchButton({
       className={cn(
         "inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition",
         variant === "primary"
-          ? "bg-primary-600 text-white shadow-lg shadow-primary-900/30 hover:bg-primary-500"
+          ? "bg-primary-700 text-white shadow-lg shadow-primary-900/30 hover:bg-primary-800"
           : "border border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-neutral-50",
         className,
       )}

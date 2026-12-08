@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -33,9 +34,12 @@ const FOUNDERS = [
 export function AboutContent({
   listingCount,
   listingsAsOfDate,
+  trackRecordExtra,
 }: {
   listingCount?: number;
   listingsAsOfDate?: string;
+  /** Extra server-rendered line shown under the track record link. */
+  trackRecordExtra?: ReactNode;
 }) {
   const [visionLead, visionTail] = SITE_VISION.split(", ");
   const [realEstateLead] = visionTail.split("should finally be fair");
@@ -163,6 +167,7 @@ export function AboutContent({
               See our verified track record
               <ArrowRight className="h-4 w-4" />
             </Link>
+            {trackRecordExtra}
             <Link
               href="/press"
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 transition hover:text-primary-700"
