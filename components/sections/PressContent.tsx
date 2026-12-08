@@ -31,11 +31,6 @@ import {
   PRESS_SPOKESPERSON_SLUGS,
   type PressEntry,
 } from "@/lib/data/press";
-import {
-  CEA_LICENSE,
-  CEA_PUBLIC_REGISTER_URL,
-  LEGAL_NAME,
-} from "@/lib/seo/constants";
 import { whatsAppUrlFor } from "@/lib/whatsapp";
 
 /**
@@ -482,59 +477,6 @@ export function PressContent() {
             >
               {PRESS_BOILERPLATE}
             </p>
-
-            <h3 className="mt-10 text-lg font-semibold text-neutral-900">
-              Facts for citation
-            </h3>
-            <ul className="mt-4 flex list-disc flex-col gap-2 pl-5">
-              <li className={PROSE}>
-                <strong className="font-semibold text-neutral-900">
-                  Licensed estate agency:
-                </strong>{" "}
-                {LEGAL_NAME}, CEA Licence {CEA_LICENSE}. HomeUP is a property
-                advisory team operating under this licence and is not itself a
-                licensed estate agency. Verify at{" "}
-                <a
-                  href={CEA_PUBLIC_REGISTER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={INLINE_LINK}
-                >
-                  eservices.cea.gov.sg/aceas/public-register
-                </a>
-                .
-              </li>
-              <li className={PROSE}>
-                <strong className="font-semibold text-neutral-900">
-                  Fixed seller fees, before GST:
-                </strong>{" "}
-                HDB $1,999, condominium or EC $4,999, landed $9,999.
-              </li>
-              <li className={PROSE}>
-                <strong className="font-semibold text-neutral-900">
-                  Buyer representation:
-                </strong>{" "}
-                complimentary on most private property and new launch purchases;
-                $1,999 for HDB.
-              </li>
-              <li className={PROSE}>
-                <strong className="font-semibold text-neutral-900">
-                  Office:
-                </strong>{" "}
-                125A Lor 2 Toa Payoh #02-138, Singapore 311125.
-              </li>
-              <li className={PROSE}>
-                <strong className="font-semibold text-neutral-900">
-                  Rankings:
-                </strong>{" "}
-                CEA-derived 2025 rankings, the method behind them and how to
-                reproduce every figure are on the{" "}
-                <Link href="/track-record" className={INLINE_LINK}>
-                  track record page
-                </Link>
-                .
-              </li>
-            </ul>
 
             <h3 className="mt-10 text-lg font-semibold text-neutral-900">
               Brand assets
