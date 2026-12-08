@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { BadgeCheck } from "lucide-react";
-import { HdbRecordFilters } from "@/components/sections/HdbRecordFilters";
 import {
   ASOF_DISPLAY,
   HDB_DATA_START_YEAR,
@@ -12,19 +11,20 @@ import {
   LONGEST_STANDING_RECORD,
   PRICIEST_RECORD,
   SALES_YEAR,
-  captionType,
+  earlierPhrase,
   formatMoney,
   formatMonth,
   formatMonthLong,
-  numberInWords,
   tableStatus,
   type HdbRecordCard,
 } from "@/lib/data/hdb-record-prices";
 
 /**
  * Server component by design. Every record card, the summary table and every FAQ answer must be
- * in the server-rendered HTML (many AI crawlers do not run JavaScript). The only client piece is
- * HdbRecordFilters, which shows or hides cards that are already here.
+ * in the server-rendered HTML (many AI crawlers do not run JavaScript).
+ *
+ * Every claim is about the moment of sale. The page never says a record "still stands": later
+ * sales keep coming and the page is only refreshed now and then.
  */
 
 const SECTION = "section-padding border-t border-neutral-200";
@@ -34,7 +34,6 @@ const INTRO = "max-w-3xl text-base leading-relaxed text-neutral-700";
 const BADGE_TONE: Record<HdbRecordCard["badge"]["tone"], string> = {
   record: "bg-amber-50 text-amber-900 ring-amber-300",
   tie: "bg-primary-50 text-primary-800 ring-primary-200",
-  past: "bg-neutral-100 text-neutral-700 ring-neutral-200",
 };
 
 function Stat({ value, label, sub }: { value: string | number; label: string; sub: ReactNode }) {
@@ -56,10 +55,9 @@ function CompareBar({
   label: string;
   price: number;
   percent: number;
-  tone: "ours" | "ours-past" | "prev";
+  tone: "ours" | "prev";
 }) {
-  const fill =
-    tone === "ours" ? "bg-amber-400" : tone === "ours-past" ? "bg-neutral-400" : "bg-neutral-300";
+  const fill = tone === "ours" ? "bg-amber-400" : "bg-neutral-300";
   return (
     <div className="flex items-center gap-3">
       <span className="w-[4.5rem] shrink-0 text-xs text-neutral-600 sm:w-20">{label}</span>
@@ -74,20 +72,10 @@ function CompareBar({
 }
 
 function RecordCardView({ card }: { card: HdbRecordCard }) {
-  const { record, badge, comparison, comparisonPercent, caption, overtakenNote } = card;
-  const past = card.filterGroup === "overtaken";
-  const hideWhen =
-    card.filterGroup === "standing"
-      ? "group-data-[filter=overtaken]/records:hidden"
-      : "group-data-[filter=standing]/records:hidden";
+  const { record, badge, comparison, comparisonPercent, caption } = card;
 
   return (
-    <article
-      data-status={card.filterGroup}
-      className={`flex flex-col gap-4 rounded-2xl border p-5 sm:p-6 ${hideWhen} ${
-        past ? "border-neutral-200 bg-neutral-50" : "border-neutral-200 bg-white"
-      }`}
-    >
+    <article className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-lg font-bold leading-snug text-neutral-900">{record.displayName}</h3>
@@ -104,7 +92,7 @@ function RecordCardView({ card }: { card: HdbRecordCard }) {
 
       <div className="flex gap-6">
         <div>
-          <p className={`text-xl font-bold leading-none tabular-nums ${past ? "text-neutral-800" : "text-neutral-900"}`}>
+          <p className="text-xl font-bold leading-none tabular-nums text-neutral-900">
             {formatMoney(record.price)}
           </p>
           <p className="mt-1.5 text-xs uppercase tracking-wide text-neutral-600">Sold price</p>
@@ -116,7 +104,7 @@ function RecordCardView({ card }: { card: HdbRecordCard }) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <CompareBar label="Our sale" price={record.price} percent={100} tone={past ? "ours-past" : "ours"} />
+        <CompareBar label="Our sale" price={record.price} percent={100} tone="ours" />
         <CompareBar label={comparison.label} price={comparison.price} percent={comparisonPercent} tone="prev" />
       </div>
 
@@ -124,19 +112,12 @@ function RecordCardView({ card }: { card: HdbRecordCard }) {
         <strong className="font-semibold text-neutral-900">{caption.lead}</strong>
         {caption.rest}
       </p>
-      {overtakenNote && (
-        <p className="-mt-1 border-t border-dashed border-neutral-300 pt-3 text-sm leading-relaxed text-neutral-600">
-          {overtakenNote.before}
-          <strong className="font-semibold text-neutral-800">{overtakenNote.difference}</strong>
-          {overtakenNote.after}
-        </p>
-      )}
     </article>
   );
 }
 
 export function HdbRecordPricesContent() {
-  const { total, standing, overtaken, ties } = HDB_RECORD_COUNTS;
+  const { total, ties, earlierResales } = HDB_RECORD_COUNTS;
   const asOfIso = HDB_RECORD_DATA.asOf;
   const hdbSource = HDB_RECORD_DATA.sources.hdb;
 
@@ -152,7 +133,7 @@ export function HdbRecordPricesContent() {
               <span>
                 <span className="text-primary-700">Verified against HDB&apos;s resale records on data.gov.sg</span>{" "}
                 <span className="text-neutral-600">·</span>{" "}
-                {/* The data date stays bold and dark: every "still standing" claim on the page is only true as of this date. */}
+                {/* The check date stays bold and dark, so readers always know when the figures were verified. */}
                 <span className="font-bold text-neutral-900">
                   Updated <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>
                 </span>
@@ -166,17 +147,16 @@ export function HdbRecordPricesContent() {
               price record for their flat type in their block.
             </h1>
             <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-neutral-700 sm:text-lg">
-              Each one matched or beat the highest price ever paid for that flat type in that block,
-              checked against every resale HDB has published since {HDB_DATA_START_YEAR}.{" "}
-              {numberInWords(standing)} of them still held the top spot as of{" "}
-              <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
+              When we sold it, each one matched or beat the highest price ever paid for that flat type
+              in that block, checked against every resale HDB has published since{" "}
+              {HDB_DATA_START_YEAR}. Prices move, so later sales may since have gone higher.
             </p>
             <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-200 sm:grid-cols-3">
               <Stat value={total} label="Block record prices" sub="highest for the flat type when sold" />
               <Stat
-                value={standing}
-                label="Still the record"
-                sub={<>no higher sale as of <time dateTime={asOfIso}>{ASOF_DISPLAY}</time></>}
+                value={earlierResales.toLocaleString("en-US")}
+                label="Earlier resales beaten or matched"
+                sub="same flat type, same block, before each sale"
               />
               <Stat value={HDB_DATA_START_YEAR} label="Checked back to" sub="HDB's full resale history" />
             </div>
@@ -193,20 +173,19 @@ export function HdbRecordPricesContent() {
                 The record breakers
               </h2>
               <p className="text-sm text-neutral-600">
-                Still standing first, then by how many other resales each one beat
+                By how many earlier resales each one beat
               </p>
             </div>
             <p className={`mb-6 mt-3 ${INTRO}`}>
               When HomeUP sold each of these, it matched or beat every resale price HDB had on record
-              for that flat type in that block, going back as far as {HDB_DATA_START_YEAR}. The ones
-              that have since been overtaken say by how much and when. Status is as of{" "}
-              <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
+              for that flat type in that block, going back as far as {HDB_DATA_START_YEAR}. Each card
+              shows where the sale stood at that moment.
             </p>
-            <HdbRecordFilters counts={{ all: total, standing, overtaken }}>
+            <div className="grid gap-4 md:grid-cols-2">
               {HDB_RECORD_CARDS.map((card) => (
                 <RecordCardView key={card.record.id} card={card} />
               ))}
-            </HdbRecordFilters>
+            </div>
           </div>
         </div>
       </section>
@@ -215,17 +194,12 @@ export function HdbRecordPricesContent() {
       <section aria-labelledby="h-table" className={`${SECTION} bg-white`}>
         <div className="container-page">
           <div className="mx-auto max-w-5xl">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-              <h2 id="h-table" className={H2}>
-                All {total} records at a glance
-              </h2>
-              <p className="text-sm text-neutral-600">
-                As of <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>
-              </p>
-            </div>
+            <h2 id="h-table" className={H2}>
+              All {total} records at a glance
+            </h2>
             <p className={`mb-6 mt-3 ${INTRO}`}>
-              Prices are as transacted. &quot;Previous best&quot; is the highest other resale of the
-              same flat type in the same block on HDB&apos;s record.
+              Prices are as transacted. &quot;Previous best&quot; is the highest resale of the same flat
+              type in the same block on HDB&apos;s record before ours.
             </p>
             <div
               role="region"
@@ -246,14 +220,14 @@ export function HdbRecordPricesContent() {
                     <th scope="col" className="px-3 py-2.5 font-semibold">OTP</th>
                     <th scope="col" className="px-3 py-2.5 text-right font-semibold">Previous best</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">When</th>
-                    <th scope="col" className="px-3 py-2.5 text-right font-semibold">Resales compared</th>
+                    <th scope="col" className="px-3 py-2.5 text-right font-semibold">Earlier resales</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">Since</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {HDB_RECORDS.map((r) => {
-                    const prev = r.status === "overtaken" ? r.priorBest : r.nextBest;
+                    const prev = r.priorBest;
                     return (
                       <tr key={r.id} className="border-t border-neutral-200 text-neutral-700">
                         <th scope="row" className="px-3 py-2.5 text-left font-semibold text-neutral-900">
@@ -269,7 +243,7 @@ export function HdbRecordPricesContent() {
                           {prev ? formatMoney(prev.price) : ""}
                         </td>
                         <td className="whitespace-nowrap px-3 py-2.5">{prev ? formatMonth(prev.month) : ""}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{r.comparablesTotal}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums">{r.comparablesBeforeSale}</td>
                         <td className="px-3 py-2.5">{r.comparablesSinceYear}</td>
                         <td className="px-3 py-2.5">{tableStatus(r)}</td>
                       </tr>
@@ -317,19 +291,19 @@ export function HdbRecordPricesContent() {
               {LONGEST_STANDING_RECORD && (
                 <div className="rounded-2xl border border-neutral-200 bg-white p-6">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-primary-700">
-                    Longest-standing record broken
+                    Most resales beaten
                   </h3>
                   <p className="mt-2 text-3xl font-extrabold tracking-tight text-neutral-900">
-                    {LONGEST_STANDING_RECORD.comparablesTotal} sales
+                    {LONGEST_STANDING_RECORD.comparablesBeforeSale} sales
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-neutral-700">
                     <strong className="font-semibold text-neutral-900">
                       {LONGEST_STANDING_RECORD.displayName}
                     </strong>
-                    , {LONGEST_STANDING_RECORD.flatType}. HomeUP sold it for more than any of the{" "}
-                    {LONGEST_STANDING_RECORD.comparablesTotal} other {captionType(LONGEST_STANDING_RECORD)}{" "}
-                    flats resold in the block since {LONGEST_STANDING_RECORD.comparablesSinceYear}, as of{" "}
-                    <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
+                    , {LONGEST_STANDING_RECORD.flatType}. With an OTP in{" "}
+                    {formatMonth(LONGEST_STANDING_RECORD.otpMonth)}, HomeUP sold it for more than{" "}
+                    {earlierPhrase(LONGEST_STANDING_RECORD)} in the block since{" "}
+                    {LONGEST_STANDING_RECORD.comparablesSinceYear}.
                   </p>
                 </div>
               )}
@@ -390,10 +364,17 @@ export function HdbRecordPricesContent() {
                 registered in the same month as ours are treated as earlier, so they count against us.
               </li>
               <li>
-                &quot;Still standing&quot; means no resale since has gone higher, as of the date below.
-                Where another sale was registered at exactly the same price, we call it a tie, not an
-                outright record.
-                {ties > 0 && ` That's the case for ${ties} of the ${standing} still standing.`}
+                Resales registered after ours are not compared, so a later sale may since have gone
+                higher. This page shows where each sale stood when we sold it and does not track that.
+              </li>
+              <li>
+                Where an earlier sale was registered at exactly the same price, we say ours matched the
+                record rather than beat it.
+                {ties > 0 && ` That's the case for ${ties} of the ${total}.`}
+              </li>
+              <li>
+                Figures were checked against HDB&apos;s published data on{" "}
+                <time dateTime={asOfIso}>{ASOF_DISPLAY}</time>.
               </li>
               <li>
                 Dates: our dates are the month of the Option to Purchase. HDB dates resales by
