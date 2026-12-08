@@ -1,9 +1,20 @@
 import type { Agent } from "@/lib/data/agents";
-import { getAgentShareImage } from "@/lib/data/agents";
+import { getAgentBySlug, getAgentShareImage } from "@/lib/data/agents";
 import type { FaqItem } from "@/lib/data/faqs";
 import type { PlaybookVideo } from "@/lib/data/playbook";
 import type { Listing } from "@/lib/listings/types";
-import { INDEPENDENT_RANKING, TRACK_RECORD_META } from "@/lib/data/track-record";
+import {
+  getPublishedPressEntries,
+  getPressEntriesForAgent,
+  PRESS_META,
+  PRESS_OUTLETS,
+  pressEntryUrl,
+  type PressEntry,
+} from "@/lib/data/press";
+import {
+  INDEPENDENT_RANKING,
+  TRACK_RECORD_META,
+} from "@/lib/data/track-record";
 import { getPublicListingUrl } from "@/lib/listings/utils";
 import {
   externalVideoWatchUrl,
@@ -127,7 +138,7 @@ export function organizationSchema() {
     "@type": ["Organization", "RealEstateAgent", "LocalBusiness"],
     "@id": ORG_ID,
     name: "HomeUP",
-    alternateName: ["HOMEUP", LEGAL_NAME],
+    alternateName: ["HOMEUP", "HomeUP.sg", LEGAL_NAME],
     legalName: LEGAL_NAME,
     parentOrganization: {
       "@type": "Organization",
@@ -352,6 +363,37 @@ export function speakableWebPageSchema({
   };
 }
 
+/**
+ * `alumniOf` and `hasCredential` for an advisor who has a recorded qualification, so the
+ * same facts appear on every Person node for them: their profile, the press pages and the
+ * track record page. Returns an empty object when there is nothing recorded, so it can be
+ * spread unconditionally.
+ */
+export function agentEducationNodes(agent: Agent) {
+  const education = agent.education;
+  if (!education) return {};
+
+  return {
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: education.institution,
+      ...(education.institutionUrl && { url: education.institutionUrl }),
+    },
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "degree",
+      name: education.credential,
+      ...(education.honours && { educationalLevel: education.honours }),
+      ...(education.year && { dateCreated: education.year }),
+      recognizedBy: {
+        "@type": "CollegeOrUniversity",
+        name: education.institution,
+        ...(education.institutionUrl && { url: education.institutionUrl }),
+      },
+    },
+  };
+}
+
 function agentSameAs(agent: Agent): string[] {
   const links: string[] = [];
   if (agent.social?.instagram) links.push(agent.social.instagram);
@@ -363,6 +405,12 @@ function agentSameAs(agent: Agent): string[] {
 
 export function personSchema(agent: Agent) {
   const sameAs = agentSameAs(agent);
+  /**
+   * Media coverage of this advisor, attached to the same Person `@id` the press pages use.
+   * Without it the coverage only hangs off the person on /press, and an engine reading the
+   * profile page has no way to see that the same person has been covered elsewhere.
+   */
+  const coverage = getPressEntriesForAgent(agent.slug);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -379,7 +427,13 @@ export function personSchema(agent: Agent) {
       value: agent.cea,
     },
     knowsAbout: agent.specialties,
+    ...agentEducationNodes(agent),
     ...(sameAs.length > 0 && { sameAs }),
+    ...(coverage.length > 0 && {
+      subjectOf: coverage.map((entry) => ({
+        "@id": `${SITE_URL}/press#${entry.slug}`,
+      })),
+    }),
   };
 }
 
@@ -496,7 +550,9 @@ type VideoSchemaInput = {
 };
 
 function buildVideoObjectSchema(video: VideoSchemaInput) {
-  const pageUrl = video.slug ? `${SITE_URL}/playbook/watch/${video.slug}` : undefined;
+  const pageUrl = video.slug
+    ? `${SITE_URL}/playbook/watch/${video.slug}`
+    : undefined;
   const thumbnailUrl = resolveThumbnail(video.thumbnail, video.videoUrl);
 
   return {
@@ -572,7 +628,12 @@ export function articleSchema(video: PlaybookVideo, authorAgentSlug?: string) {
     url,
     ...(video.tags?.length ? { keywords: video.tags.join(", ") } : {}),
     ...(video.videoUrl && video.thumbnail
-      ? { video: buildVideoObjectSchema({ ...video, description: video.description || video.title }) }
+      ? {
+          video: buildVideoObjectSchema({
+            ...video,
+            description: video.description || video.title,
+          }),
+        }
       : {}),
   };
 }
@@ -662,10 +723,11 @@ export function trackRecordSchema() {
         jobTitle: "Co-Founder",
         worksFor: { "@id": ORG_ID },
         url: `${SITE_URL}/agents/yeo-tong-boon`,
-        alumniOf: {
-          "@type": "CollegeOrUniversity",
-          name: "National University of Singapore",
-        },
+        /** From the agent record, so the degree is stated the same way on every page. */
+        ...(() => {
+          const agent = getAgentBySlug("yeo-tong-boon");
+          return agent ? agentEducationNodes(agent) : {};
+        })(),
       },
       {
         // Third-party ranking computed from the same CEA records. Modelled as a
@@ -717,6 +779,220 @@ export function trackRecordSchema() {
           url: "https://data.gov.sg",
         },
       },
+    ],
+  };
+}
+
+/**
+ * The publication that carried a piece, as an identified node rather than a bare name.
+ * The `@id` is derived from the outlet's own domain so repeat coverage by the same outlet
+ * resolves to one entity, and `sameAs` carries the authority records from
+ * PRESS_OUTLET_AUTHORITY_RECORDS where the publication has any.
+ */
+function pressOutletNode(entry: PressEntry) {
+  const record = PRESS_OUTLETS[entry.outlet];
+  return {
+    "@type": "NewsMediaOrganization",
+    ...(entry.outletUrl && { "@id": `${entry.outletUrl}/#organization` }),
+    name: entry.outlet,
+    ...(entry.outletUrl && { url: entry.outletUrl }),
+    ...(record && { description: record.description, sameAs: record.sameAs }),
+  };
+}
+
+function pressDurationToIso(duration: string): string | undefined {
+  const parts = duration.split(":").map(Number);
+  if (parts.some(Number.isNaN)) return undefined;
+  if (parts.length === 2) return `PT${parts[0]}M${parts[1]}S`;
+  if (parts.length === 3) return `PT${parts[0]}H${parts[1]}M${parts[2]}S`;
+  return undefined;
+}
+
+/**
+ * One node per published coverage item. Radio segments become PodcastEpisode inside a
+ * PodcastSeries, written pieces become NewsArticle, and a release we issue ourselves is
+ * an Article published by HomeUP. Every node is `about` the organisation and `mentions`
+ * the advisors it features, so the coverage attaches to the existing entity graph.
+ */
+function pressCoverageNode(entry: PressEntry) {
+  const id = `${SITE_URL}/press#${entry.slug}`;
+  const isRelease = entry.kind === "press-release";
+  const type = isRelease
+    ? "Article"
+    : entry.medium === "Radio"
+      ? "PodcastEpisode"
+      : "NewsArticle";
+  const duration = entry.duration
+    ? pressDurationToIso(entry.duration)
+    : undefined;
+
+  return {
+    "@type": type,
+    "@id": id,
+    name: entry.headline,
+    ...(type === "NewsArticle" && { headline: entry.headline }),
+    description: entry.statement ?? entry.summary,
+    ...(entry.summary && entry.statement && { abstract: entry.summary }),
+    ...(entry.url && { url: entry.url }),
+    ...(entry.archives?.length && {
+      archivedAt:
+        entry.archives.length === 1
+          ? entry.archives[0].href
+          : entry.archives.map((a) => a.href),
+    }),
+    /**
+     * The outlet's own timestamp when it published one, so no consumer has to guess a
+     * time zone; otherwise the bare date.
+     */
+    ...(entry.dateTime
+      ? { datePublished: entry.dateTime }
+      : entry.date.length === 10 && { datePublished: entry.date }),
+    ...(duration && { duration }),
+    inLanguage: "en-SG",
+    /** Our own page for this piece, so engines know which URL of ours describes it. */
+    mainEntityOfPage: { "@id": `${pressEntryUrl(entry)}#webpage` },
+    publisher: isRelease ? { "@id": ORG_ID } : pressOutletNode(entry),
+    ...(type === "PodcastEpisode" &&
+      entry.programme && {
+        partOfSeries: {
+          "@type": "PodcastSeries",
+          name: entry.programme,
+          ...(entry.programmeUrl && { url: entry.programmeUrl }),
+        },
+      }),
+    ...(entry.presenters?.length && {
+      [type === "PodcastEpisode" ? "actor" : "author"]: entry.presenters.map(
+        (name) => ({
+          "@type": "Person",
+          name,
+        }),
+      ),
+    }),
+    ...(entry.syndicatedFrom && {
+      isBasedOn: { "@id": `${SITE_URL}/press#${entry.syndicatedFrom}` },
+    }),
+    about: { "@id": ORG_ID },
+    ...(entry.people.length > 0 && {
+      mentions: entry.people.map((slug) => ({
+        "@id": `${SITE_URL}/agents/${slug}#person`,
+      })),
+    }),
+  };
+}
+
+/**
+ * Citation graph for /press. Only published coverage is listed; upcoming entries stay
+ * out of structured data until they exist. The CollectionPage points at the sitewide
+ * `#website` and `#organization` nodes, and each featured advisor gets a Person node
+ * whose `subjectOf` lists the coverage they appear in.
+ */
+function pressPersonNodes(entries: PressEntry[]) {
+  const coverageIds = new Map<string, string[]>();
+  for (const entry of entries) {
+    for (const slug of entry.people) {
+      const ids = coverageIds.get(slug) ?? [];
+      ids.push(`${SITE_URL}/press#${entry.slug}`);
+      coverageIds.set(slug, ids);
+    }
+  }
+
+  return [...coverageIds.entries()].flatMap(([slug, ids]) => {
+    const agent = getAgentBySlug(slug);
+    if (!agent) return [];
+    return [
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/agents/${slug}#person`,
+        name: agent.name,
+        url: `${SITE_URL}/agents/${slug}`,
+        ...(agent.profileTitle && { jobTitle: agent.profileTitle }),
+        worksFor: { "@id": ORG_ID },
+        ...agentEducationNodes(agent),
+        subjectOf: ids.map((id) => ({ "@id": id })),
+      },
+    ];
+  });
+}
+
+export function pressPageSchema() {
+  const published = getPublishedPressEntries();
+  const people = pressPersonNodes(published);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/press#webpage`,
+        url: `${SITE_URL}/press`,
+        name: "Press and Media | HomeUP in the News",
+        description:
+          "Media coverage of HomeUP, Singapore's fixed-fee property advisory, with press releases, spokespeople, boilerplate and brand assets for journalists.",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": ORG_ID },
+        datePublished: PRESS_META.publishedIso,
+        dateModified: PRESS_META.lastUpdatedIso,
+        lastReviewed: PRESS_META.lastUpdatedIso,
+        inLanguage: "en-SG",
+        mainEntity: { "@id": `${SITE_URL}/press#coverage` },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: [".speakable-coverage", ".speakable-boilerplate"],
+        },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/press#coverage`,
+        name: "Media coverage of HomeUP",
+        numberOfItems: published.length,
+        itemListElement: published.map((entry, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: pressCoverageNode(entry),
+        })),
+      },
+      ...people,
+    ],
+  };
+}
+
+/**
+ * Citation graph for a single coverage item's own page, /press/<slug>. The coverage node
+ * keeps the same `@id` it has on /press, because it is the same piece of coverage
+ * described in two places, and `mainEntity` plus `mainEntityOfPage` tell an engine that
+ * this page is the one that is about it. `citation` points at the outlet's article and at
+ * the archive snapshots, so the sources of every claim on the page are machine-readable.
+ */
+export function pressEntryPageSchema(entry: PressEntry) {
+  const pageId = `${pressEntryUrl(entry)}#webpage`;
+  const citations = [
+    ...(entry.url ? [entry.url] : []),
+    ...(entry.archives?.map((archive) => archive.href) ?? []),
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemPage",
+        "@id": pageId,
+        url: pressEntryUrl(entry),
+        name: `${entry.outlet}: ${entry.headline}`,
+        description: entry.statement ?? entry.summary,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": ORG_ID },
+        mainEntity: pressCoverageNode(entry),
+        ...(citations.length > 0 && { citation: citations }),
+        datePublished: PRESS_META.publishedIso,
+        dateModified: PRESS_META.lastUpdatedIso,
+        lastReviewed: PRESS_META.lastUpdatedIso,
+        inLanguage: "en-SG",
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: [".speakable-coverage"],
+        },
+      },
+      ...pressPersonNodes([entry]),
     ],
   };
 }

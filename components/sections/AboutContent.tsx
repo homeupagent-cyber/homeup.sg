@@ -163,6 +163,13 @@ export function AboutContent({
               See our verified track record
               <ArrowRight className="h-4 w-4" />
             </Link>
+            <Link
+              href="/press"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 transition hover:text-primary-700"
+            >
+              Read our press coverage
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </FadeInUp>
         </div>
       </section>

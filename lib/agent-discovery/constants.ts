@@ -45,6 +45,25 @@ export const API_CATALOG_LINKSET = {
         },
       ],
     },
+    {
+      /**
+       * The press record, listed here so an agent that reads the catalogue can poll the
+       * coverage feed without rendering the page.
+       */
+      anchor: `${SITE_URL}/press`,
+      "service-desc": [
+        {
+          href: `${SITE_URL}/press/feed.xml`,
+          type: "application/rss+xml",
+        },
+      ],
+      "service-doc": [
+        {
+          href: `${SITE_URL}/press`,
+          type: "text/html",
+        },
+      ],
+    },
   ],
 } as const;
 
