@@ -1,0 +1,432 @@
+{
+  "asOf": "2026-12-09",
+  "registerWindow": "URA's register covers the last 60 months (from December 2021 as of the check date)",
+  "sources": {
+    "ura": {
+      "name": "URA Private Residential Property Transactions e-service",
+      "url": "https://eservice.ura.gov.sg/property-market-information/pmiResidentialTransactionSearch"
+    },
+    "internal": "HomeUP 2026 closings tracker"
+  },
+  "records": [
+    {
+      "id": "symphony-suites-786",
+      "project": "Symphony Suites",
+      "street": "Yishun Close",
+      "sizeSqft": 786,
+      "price": 1103000,
+      "psf": 1404,
+      "saleMonth": "2026-01",
+      "status": "record",
+      "comparablesBeforeSale": 41,
+      "comparablesSinceMonth": "2021-12",
+      "priorBest": {
+        "price": 1088888,
+        "month": "2025-01"
+      }
+    },
+    {
+      "id": "esparina-residences-1001",
+      "project": "Esparina Residences",
+      "street": "Compassvale Bow",
+      "sizeSqft": 1001,
+      "price": 1850000,
+      "psf": 1848,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 41,
+      "comparablesSinceMonth": "2022-02",
+      "priorBest": {
+        "price": 1808000,
+        "month": "2025-07"
+      }
+    },
+    {
+      "id": "parc-centros-764",
+      "project": "Parc Centros",
+      "street": "Punggol Central",
+      "sizeSqft": 764,
+      "price": 1330000,
+      "psf": 1740,
+      "saleMonth": "2026-03",
+      "status": "record",
+      "comparablesBeforeSale": 29,
+      "comparablesSinceMonth": "2021-12",
+      "priorBest": {
+        "price": 1300000,
+        "month": "2026-02"
+      }
+    },
+    {
+      "id": "the-alps-residences-937",
+      "project": "The Alps Residences",
+      "street": "Tampines Street 86",
+      "sizeSqft": 937,
+      "price": 1520000,
+      "psf": 1623,
+      "saleMonth": "2026-11",
+      "status": "record",
+      "comparablesBeforeSale": 26,
+      "comparablesSinceMonth": "2021-12",
+      "priorBest": {
+        "price": 1460000,
+        "month": "2026-08"
+      }
+    },
+    {
+      "id": "boathouse-residences-624",
+      "project": "Boathouse Residences",
+      "street": "Upper Serangoon View",
+      "sizeSqft": 624,
+      "price": 840000,
+      "psf": 1345,
+      "saleMonth": "2026-10",
+      "status": "tie",
+      "comparablesBeforeSale": 16,
+      "comparablesSinceMonth": "2022-07",
+      "tiedWith": {
+        "price": 840000,
+        "month": "2025-02",
+        "note": "two sales"
+      }
+    },
+    {
+      "id": "treasure-at-tampines-1324",
+      "project": "Treasure at Tampines",
+      "street": "Tampines Lane",
+      "sizeSqft": 1324,
+      "price": 2680000,
+      "psf": 2024,
+      "saleMonth": "2026-05",
+      "status": "record",
+      "comparablesBeforeSale": 16,
+      "comparablesSinceMonth": "2022-01",
+      "priorBest": {
+        "price": 2650000,
+        "month": "2026-04"
+      }
+    },
+    {
+      "id": "northwave-743",
+      "project": "Northwave",
+      "street": "Woodlands View",
+      "sizeSqft": 743,
+      "price": 1068000,
+      "psf": 1438,
+      "saleMonth": "2026-02",
+      "status": "record",
+      "comparablesBeforeSale": 15,
+      "comparablesSinceMonth": "2022-03",
+      "priorBest": {
+        "price": 1042000,
+        "month": "2025-07"
+      }
+    },
+    {
+      "id": "signature-park-1055",
+      "project": "Signature Park",
+      "street": "Toh Tuck Road",
+      "sizeSqft": 1055,
+      "price": 1910000,
+      "psf": 1811,
+      "saleMonth": "2026-10",
+      "status": "record",
+      "comparablesBeforeSale": 14,
+      "comparablesSinceMonth": "2022-06",
+      "priorBest": {
+        "price": 1870000,
+        "month": "2026-02"
+      }
+    },
+    {
+      "id": "ecopolitan-1195",
+      "project": "Ecopolitan",
+      "street": "Punggol Walk",
+      "sizeSqft": 1195,
+      "price": 1832000,
+      "psf": 1533,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-02",
+      "priorBest": {
+        "price": 1600000,
+        "month": "2024-12"
+      }
+    },
+    {
+      "id": "the-lakeshore-1141",
+      "project": "The Lakeshore",
+      "street": "Jurong West Street 41",
+      "sizeSqft": 1141,
+      "price": 1780000,
+      "psf": 1560,
+      "saleMonth": "2026-10",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-03",
+      "priorBest": {
+        "price": 1710000,
+        "month": "2026-02"
+      }
+    },
+    {
+      "id": "the-poiz-residences-754",
+      "project": "The Poiz Residences",
+      "street": "Meyappa Chettiar Road",
+      "sizeSqft": 754,
+      "price": 1710000,
+      "psf": 2269,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2021-12",
+      "priorBest": {
+        "price": 1700000,
+        "month": "2026-04"
+      }
+    },
+    {
+      "id": "q-bay-residences-1163",
+      "project": "Q Bay Residences",
+      "street": "Tampines Street 86",
+      "sizeSqft": 1163,
+      "price": 1858000,
+      "psf": 1598,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-02",
+      "priorBest": {
+        "price": 1770000,
+        "month": "2026-01"
+      }
+    },
+    {
+      "id": "signature-park-1399",
+      "project": "Signature Park",
+      "street": "Toh Tuck Road",
+      "sizeSqft": 1399,
+      "price": 2590000,
+      "psf": 1851,
+      "saleMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-10",
+      "priorBest": {
+        "price": 2580000,
+        "month": "2025-11"
+      }
+    },
+    {
+      "id": "bishan-loft-1378",
+      "project": "Bishan Loft",
+      "street": "Bishan Street 11",
+      "sizeSqft": 1378,
+      "price": 2480000,
+      "psf": 1800,
+      "saleMonth": "2026-04",
+      "status": "record",
+      "comparablesBeforeSale": 11,
+      "comparablesSinceMonth": "2022-01",
+      "priorBest": {
+        "price": 2425500,
+        "month": "2025-12"
+      }
+    },
+    {
+      "id": "the-trilinq-1356",
+      "project": "The Trilinq",
+      "street": "Jalan Lempeng",
+      "sizeSqft": 1356,
+      "price": 2360000,
+      "psf": 1740,
+      "saleMonth": "2026-02",
+      "status": "record",
+      "comparablesBeforeSale": 9,
+      "comparablesSinceMonth": "2022-03",
+      "priorBest": {
+        "price": 2350000,
+        "month": "2024-10"
+      }
+    },
+    {
+      "id": "yishun-emerald-1399",
+      "project": "Yishun Emerald",
+      "street": "Canberra Drive",
+      "sizeSqft": 1399,
+      "price": 1650000,
+      "psf": 1179,
+      "saleMonth": "2026-05",
+      "status": "tie",
+      "comparablesBeforeSale": 8,
+      "comparablesSinceMonth": "2021-12",
+      "tiedWith": {
+        "price": 1650000,
+        "month": "2025-10"
+      }
+    },
+    {
+      "id": "eight-riversuites-1356",
+      "project": "Eight Riversuites",
+      "street": "Whampoa East",
+      "sizeSqft": 1356,
+      "price": 2680000,
+      "psf": 1976,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 8,
+      "comparablesSinceMonth": "2022-01",
+      "priorBest": {
+        "price": 2670000,
+        "month": "2025-12"
+      }
+    },
+    {
+      "id": "trevista-1700",
+      "project": "Trevista",
+      "street": "Lorong 3 Toa Payoh",
+      "sizeSqft": 1700,
+      "price": 3500000,
+      "psf": 2058,
+      "saleMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 6,
+      "comparablesSinceMonth": "2022-10",
+      "priorBest": {
+        "price": 3250000,
+        "month": "2025-07"
+      }
+    },
+    {
+      "id": "the-interlace-1077",
+      "project": "The Interlace",
+      "street": "Depot Road",
+      "sizeSqft": 1077,
+      "price": 1910000,
+      "psf": 1774,
+      "saleMonth": "2026-05",
+      "status": "record",
+      "comparablesBeforeSale": 5,
+      "comparablesSinceMonth": "2022-06",
+      "priorBest": {
+        "price": 1858888,
+        "month": "2024-11"
+      }
+    },
+    {
+      "id": "eastern-lagoon-1378",
+      "project": "Eastern Lagoon",
+      "street": "Upper East Coast Road",
+      "sizeSqft": 1378,
+      "price": 2380000,
+      "psf": 1727,
+      "saleMonth": "2026-01",
+      "status": "record",
+      "comparablesBeforeSale": 5,
+      "comparablesSinceMonth": "2022-10",
+      "priorBest": {
+        "price": 2280000,
+        "month": "2025-04"
+      }
+    },
+    {
+      "id": "seastrand-1303",
+      "project": "Seastrand",
+      "street": "Pasir Ris Link",
+      "sizeSqft": 1303,
+      "price": 1850000,
+      "psf": 1420,
+      "saleMonth": "2026-04",
+      "status": "record",
+      "comparablesBeforeSale": 4,
+      "comparablesSinceMonth": "2022-11",
+      "priorBest": {
+        "price": 1800000,
+        "month": "2024-07"
+      }
+    },
+    {
+      "id": "d-ixoras-840",
+      "project": "D'Ixoras",
+      "street": "Minbu Road",
+      "sizeSqft": 840,
+      "price": 1450000,
+      "psf": 1727,
+      "saleMonth": "2026-07",
+      "status": "record",
+      "comparablesBeforeSale": 4,
+      "comparablesSinceMonth": "2022-08",
+      "priorBest": {
+        "price": 1405000,
+        "month": "2024-03"
+      }
+    },
+    {
+      "id": "newton-21-1184",
+      "project": "Newton 21",
+      "street": "Newton Road",
+      "sizeSqft": 1184,
+      "price": 2800000,
+      "psf": 2365,
+      "saleMonth": "2026-03",
+      "status": "record",
+      "comparablesBeforeSale": 2,
+      "comparablesSinceMonth": "2022-07",
+      "priorBest": {
+        "price": 2700000,
+        "month": "2024-12"
+      }
+    },
+    {
+      "id": "country-esquire-1679",
+      "project": "Country Esquire",
+      "street": "Lorong Puntong",
+      "sizeSqft": 1679,
+      "price": 3400000,
+      "psf": 2025,
+      "saleMonth": "2026-02",
+      "status": "record",
+      "comparablesBeforeSale": 1,
+      "comparablesSinceMonth": "2022-08",
+      "priorBest": {
+        "price": 2709888,
+        "month": "2022-08"
+      }
+    },
+    {
+      "id": "carissa-park-condominium-1237",
+      "project": "Carissa Park Condominium",
+      "street": "Flora Drive",
+      "sizeSqft": 1237,
+      "price": 1595000,
+      "psf": 1289,
+      "saleMonth": "2026-08",
+      "status": "record",
+      "comparablesBeforeSale": 1,
+      "comparablesSinceMonth": "2023-03",
+      "priorBest": {
+        "price": 1260000,
+        "month": "2023-03"
+      }
+    }
+  ],
+  "projectHighs": [
+    {
+      "id": "thomson-grove-2896",
+      "project": "Thomson Grove",
+      "street": "Yio Chu Kang Road",
+      "sizeSqft": 2896,
+      "price": 4180000,
+      "psf": 1444,
+      "saleMonth": "2026-02",
+      "comparablesBeforeSale": 19,
+      "comparablesSinceMonth": "2022-07",
+      "priorBest": {
+        "price": 2910000,
+        "month": "2024-01",
+        "sizeSqft": 2153
+      }
+    }
+  ]
+}

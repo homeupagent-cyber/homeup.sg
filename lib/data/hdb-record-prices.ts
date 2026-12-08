@@ -13,18 +13,22 @@
  * they need as props, so the full JSON is not shipped to the browser.
  */
 import raw from "./hdb-record-prices.json";
+import {
+  barPercent,
+  formatDay,
+  formatMoney,
+  formatMonth,
+  formatMonthLong,
+  splitMonth,
+  type PricePoint,
+  type RecordCardData,
+  type RecordFaq,
+  type RecordStatus,
+} from "./record-prices-shared";
 
-/**
- * Where a sale stood when HomeUP sold it: "record" beat every earlier resale, "tie" matched the
- * highest one. The page never says whether a record still stands today.
- */
-export type HdbRecordStatus = "record" | "tie";
+export { formatDay, formatMoney, formatMonth, formatMonthLong, numberInWords } from "./record-prices-shared";
 
-interface PricePoint {
-  price: number;
-  /** "YYYY-MM" */
-  month: string;
-}
+export type HdbRecordStatus = RecordStatus;
 
 export interface HdbRecord {
   id: string;
@@ -77,59 +81,6 @@ export const HDB_RECORD_PRICES_PATH = "/sell/hdb-record-prices";
 export const HDB_DATA_START_YEAR = 1990;
 
 // ---------------------------------------------------------------------------
-// Formatting
-// ---------------------------------------------------------------------------
-
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTHS_LONG = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
-
-/** 1555000 → "$1,555,000" */
-export function formatMoney(value: number): string {
-  return `$${Math.round(value).toLocaleString("en-US")}`;
-}
-
-function splitMonth(yyyyMm: string): [number, number] {
-  const [y, m] = yyyyMm.split("-").map(Number);
-  return [y, m];
-}
-
-/** "2026-10" → "Oct 2026" */
-export function formatMonth(yyyyMm: string): string {
-  const [y, m] = splitMonth(yyyyMm);
-  return `${MONTHS_SHORT[m - 1]} ${y}`;
-}
-
-/** "2026-10" → "October 2026" */
-export function formatMonthLong(yyyyMm: string): string {
-  const [y, m] = splitMonth(yyyyMm);
-  return `${MONTHS_LONG[m - 1]} ${y}`;
-}
-
-/** "2026-12-02" → "2 Dec 2026" */
-export function formatDay(yyyyMmDd: string): string {
-  const [y, m, d] = yyyyMmDd.split("-").map(Number);
-  return `${d} ${MONTHS_SHORT[m - 1]} ${y}`;
-}
-
-const ONES = [
-  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
-];
-const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-
-/** 24 → "Twenty-four" (falls back to digits from 100 up). */
-export function numberInWords(n: number): string {
-  let words: string;
-  if (n < 20) words = ONES[n];
-  else if (n < 100) words = TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : "");
-  else return String(n);
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-// ---------------------------------------------------------------------------
 // Counts and headline facts (all calculated from the records array)
 // ---------------------------------------------------------------------------
 
@@ -165,33 +116,33 @@ export function earlierPhrase(record: HdbRecord): string {
 
 export type HdbRecordComparison = PricePoint & { label: string };
 
-export interface HdbRecordCard {
-  record: HdbRecord;
-  badge: { label: string; tone: HdbRecordStatus };
-  comparison: HdbRecordComparison;
-  /** Comparison price as a percentage of our price, for the bar width. */
-  comparisonPercent: number;
-  caption: { lead: string; rest: string };
-}
-
 function comparisonFor(record: HdbRecord): HdbRecordComparison {
   if (!record.priorBest) throw new Error(`${record.id}: record needs priorBest`);
   return { label: record.status === "tie" ? "Also paid" : "Previous best", ...record.priorBest };
 }
 
-export function buildCard(record: HdbRecord): HdbRecordCard {
+export function buildCard(record: HdbRecord): RecordCardData {
   const ct = captionType(record);
   const comparison = comparisonFor(record);
-  const comparisonPercent = Math.min(100, Math.round((comparison.price / record.price) * 100));
   const cmpPrice = formatMoney(comparison.price);
   const cmpMonth = formatMonth(comparison.month);
+  const shared = {
+    id: record.id,
+    title: record.displayName,
+    subtitle: `${record.flatType} · ${record.storeyRange} · HomeUP`,
+    price: record.price,
+    figures: [
+      { value: formatMoney(record.price), label: "Sold price" },
+      { value: formatMonth(record.otpMonth), label: "OTP", dateTime: record.otpMonth },
+    ],
+    comparison,
+    comparisonPercent: barPercent(comparison.price, record.price),
+  };
 
   if (record.status === "tie") {
     return {
-      record,
+      ...shared,
       badge: { label: "Matched record", tone: "tie" },
-      comparison,
-      comparisonPercent,
       caption: {
         lead: `Matched the highest ${ct} price`,
         rest: ` in this block when HomeUP sold it: the same ${cmpPrice} was also paid in ${cmpMonth}. Based on ${earlierPhrase(record)} here since ${record.comparablesSinceYear}.`,
@@ -200,10 +151,8 @@ export function buildCard(record: HdbRecord): HdbRecordCard {
   }
 
   return {
-    record,
+    ...shared,
     badge: { label: "Record when sold", tone: "record" },
-    comparison,
-    comparisonPercent,
     caption: {
       lead: `Beat ${earlierPhrase(record)}`,
       rest: ` in this block when HomeUP sold it (HDB's record since ${record.comparablesSinceYear}). The previous best was ${cmpPrice} (${cmpMonth}).`,
@@ -212,7 +161,7 @@ export function buildCard(record: HdbRecord): HdbRecordCard {
 }
 
 /** Cards in the same order as HDB_RECORDS (most earlier resales beaten first). */
-export const HDB_RECORD_CARDS: HdbRecordCard[] = HDB_RECORDS.map(buildCard);
+export const HDB_RECORD_CARDS: RecordCardData[] = HDB_RECORDS.map(buildCard);
 
 // ---------------------------------------------------------------------------
 // Summary table
@@ -245,10 +194,7 @@ export const LONGEST_STANDING_RECORD = firstByMax(outrightRecords, (r) => r.comp
 // FAQ (visible text and FAQPage structured data use these exact strings)
 // ---------------------------------------------------------------------------
 
-export interface HdbFaq {
-  q: string;
-  a: string;
-}
+export type HdbFaq = RecordFaq;
 
 function flatPhrase(record: HdbRecord): string {
   const type = record.flatType.toLowerCase();

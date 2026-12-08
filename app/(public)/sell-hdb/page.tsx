@@ -1,7 +1,7 @@
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { LandingPageJsonLd } from "@/components/seo/LandingPageJsonLd";
-import { HdbRecordsLink } from "@/components/sections/HdbRecordsLink";
+import { HdbRecordsLink } from "@/components/sections/RecordPricesLinks";
 import { SellLandingContent } from "@/components/sections/SellLandingContent";
 import { SELL_FAQ_HDB } from "@/lib/data/faqs";
 import { SELL_PAGE_HDB } from "@/lib/data/sell-pages";

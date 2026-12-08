@@ -39,6 +39,12 @@ export const HOMEUP_NAV_MENU: MenuItem[] = [
         icon: <Award className="size-5 shrink-0 text-amber-600" />,
         url: "/sell/hdb-record-prices",
       },
+      {
+        title: "Condo record prices",
+        description: "Verified against URA transaction data",
+        icon: <Award className="size-5 shrink-0 text-amber-600" />,
+        url: "/sell/condo-record-prices",
+      },
     ],
   },
   {
