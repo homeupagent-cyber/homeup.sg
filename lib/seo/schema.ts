@@ -1034,10 +1034,11 @@ interface RecordPricesSchemaInput {
 }
 
 /**
- * Shared by the HDB and condo record-price pages: one @graph with RealEstateAgent, Dataset,
+ * Shared by the HDB and condo record-price pages: one @graph with the HomeUP node, Dataset,
  * ItemList, FAQPage and BreadcrumbList, all built from the page's JSON. The HomeUP node reuses
  * the site's organisation @id (output in full on / and /about) and deliberately has no
- * parentOrganization, licence or agent details.
+ * parentOrganization, licence or agent details. It is typed Organization as well as
+ * RealEstateAgent because Google only accepts a Person or Organization as a Dataset creator.
  */
 function recordPricesSchema({ path, breadcrumbName, dataset, list, faqs }: RecordPricesSchemaInput) {
   const pageUrl = `${SITE_URL}${path}`;
@@ -1045,7 +1046,7 @@ function recordPricesSchema({ path, breadcrumbName, dataset, list, faqs }: Recor
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "RealEstateAgent",
+        "@type": ["Organization", "RealEstateAgent"],
         "@id": ORG_ID,
         name: "HomeUP",
         url: SITE_URL,
