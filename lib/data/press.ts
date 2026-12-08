@@ -431,12 +431,14 @@ export const PRESS_SPOKESPERSON_NOTES: Record<
   "dennis-lim": {
     speaksTo:
       "Seller-side strategy, pricing and the economics of the fixed-fee model. Ranked 1st in Singapore for private residential resale seller representation in 2025, in CEA's published transaction records.",
+    credential:
+      "Holds a Bachelor of Business Administration (Honours) from the National University of Singapore.",
   },
   "yeo-tong-boon": {
     speaksTo:
       "Buyer representation, upgrader planning and new launch decisions. Ranked 1st in Singapore for private residential resale buyer representation in 2025, in CEA's published transaction records.",
     credential:
-      "Holds a Bachelor's degree in Real Estate (Honours) from the National University of Singapore, awarded in 2023 with Honours with Distinction.",
+      "Holds a Bachelor's degree in Real Estate (Honours with Distinction) from the National University of Singapore.",
   },
 };
 
@@ -470,7 +472,7 @@ export function getPressFaqs(): PressFaq[] {
     },
     {
       q: "Who speaks for HomeUP in the media?",
-      a: "HomeUP's co-founders, Dennis Lim (CEA R055990G) and Yeo Tong Boon (CEA R069651E), are its spokespeople. Dennis Lim speaks to seller-side strategy, pricing and the economics of the fixed-fee model. Yeo Tong Boon speaks to buyer representation, upgrader planning and new launch decisions, and holds a Bachelor's degree in Real Estate (Honours) from the National University of Singapore, awarded in 2023. Both ranked 1st in Singapore in their private residential resale categories in the 2025 calendar year, in CEA's published transaction records.",
+      a: "HomeUP's co-founders, Dennis Lim (CEA R055990G) and Yeo Tong Boon (CEA R069651E), are its spokespeople. Dennis Lim speaks to seller-side strategy, pricing and the economics of the fixed-fee model, and holds a Bachelor of Business Administration (Honours) from the National University of Singapore. Yeo Tong Boon speaks to buyer representation, upgrader planning and new launch decisions, and holds a Bachelor's degree in Real Estate (Honours with Distinction) from the same university. Both ranked 1st in Singapore in their private residential resale categories in the 2025 calendar year, in CEA's published transaction records.",
     },
     {
       q: "How do journalists contact HomeUP?",

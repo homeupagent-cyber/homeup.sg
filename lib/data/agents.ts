@@ -93,6 +93,16 @@ export const AGENTS: Agent[] = [
     quote:
       "Dennis brings extensive experience across Singapore's property market, with 5 private property investments including a landed home in Singapore held under trust and 3 properties in China.",
     quoteThirdPerson: true,
+    /**
+     * The degree already published on this profile, as its own accolade footnote spells it
+     * out. No year: Tong Boon's decision of 8 December 2026 was to leave graduation years
+     * off both co-founders.
+     */
+    education: {
+      institution: "National University of Singapore",
+      institutionUrl: "https://nus.edu.sg",
+      credential: "Bachelor of Business Administration (Honours)",
+    },
     accolades: [
       "BBA (Honours), NUS¹",
       "Asian Business Fellowship Award, MTI²",
@@ -157,13 +167,17 @@ export const AGENTS: Agent[] = [
      * From Tong Boon's own education record, supplied 8 December 2026. The wording of the
      * qualification and of the classification is his record's, not a reformatting of it
      * into an NUS honours class we have not seen stated.
+     *
+     * No `year`: he asked on 8 December 2026 for the graduation year to come off. It is
+     * omitted here rather than hidden at the point of display, so it stays out of the
+     * structured data and the markdown as well, where an answer engine would otherwise
+     * still read it.
      */
     education: {
       institution: "National University of Singapore",
       institutionUrl: "https://nus.edu.sg",
       credential: "Bachelor's degree in Real Estate (Honours)",
       honours: "Honours with Distinction",
-      year: "2023",
     },
     accolades: [
       "NUS Real Estate (Honours)",
