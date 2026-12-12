@@ -1,0 +1,11 @@
+# regex<TAB>why it is flagged. Auto-scan only: Claude adds judgement, a human signs off.
+\b(guarantee\w*|confirm(ed)? (can|will)|sure win|100%)	Absolute claim or guarantee (CEA / ASAS: avoid)
+\b(definitely|always|never|no risk|risk[- ]free)	Absolute wording: soften (e.g. "usually", "in most cases")
+\b(best|No\. ?1|number one|cheapest|lowest)\b	Superlative: needs proof or remove
+\btens of thousands|\bsave(d)? over\b	Savings claim: say "can save" or show the basis
+\bmajority of|\bmost (Singaporeans|people|agents)\b	Market claim: needs a source or soften
+\b(right now|last chance|limited|hurry|before it.s too late|only \d+ (left|slots))\b	Urgency: check it is real, no fake deadlines
+\bno incentive\b	Absolute: "less incentive to push" is safer
+\b(I|my|me)\b	First person: house style prefers "our team" where it fits
+\b(free|reward|boost|priority|gift|voucher)\b	Offer or referral perk: check CEA referral rules before publishing
+\$\d[\d,]*|\b\d+(\.\d+)?%	Number: must match the script and carry "Data as of [date]" on screen

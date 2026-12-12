@@ -1,0 +1,22 @@
+# regex<TAB>replacement, applied to every caption line in order. Add names and terms Whisper gets wrong.
+\bTong ?boon\b	Tong Boon
+\b[Hh]ome ?[Uu]p\b	HomeUP
+\bHomeUP \.sg\b	HomeUP.sg
+\b[Ff]riends of (HomeUP|up)\b	Friends of HomeUP
+\bCo -founder\b	Co-founder
+\bOlivier\b	Olivia
+\bAsia [Cc]ommission	agent commission
+\bAsian fees\b	agent fees
+\$1 \.99\b	$1,999
+\$(\d+) ,(\d{3})	$\1,\2
+(\d) %	\1%
+\bmop\b	MOP
+\bec's\b	ECs
+\bhdb\b	HDB
+\bcea\b	CEA
+\blaunchers\b	launches
+\bsafe check\b	upgrade check
+\bi\b	I
+\bi'm\b	I'm
+\bat At\b	at
+\b(\w+) \1 \1\b	\1
