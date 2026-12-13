@@ -9,10 +9,12 @@ the first word groups segments into sections (used for cut-type markers).
 import argparse
 import numpy as np
 from common import proj_paths, sources, load, save
+import json, pathlib
+ST = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'references' / 'house_style.json').read_text())['cut']
 
 ap = argparse.ArgumentParser(); ap.add_argument('project')
-ap.add_argument('--fps', type=float, default=30); ap.add_argument('--pause', type=float, default=0.55)
-ap.add_argument('--keep', type=float, default=0.18)
+ap.add_argument('--fps', type=float, default=ST['fps']); ap.add_argument('--pause', type=float, default=ST['pause_trim_s'])
+ap.add_argument('--keep', type=float, default=ST['keep_breath_s'])
 a = ap.parse_args()
 P, RAW, W = proj_paths(a.project)
 SRC = sources(RAW); HOP = 0.05

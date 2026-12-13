@@ -15,10 +15,14 @@ from common import proj_paths, load, save, run, probe, tc_to_seconds, next_versi
 import captions as C
 
 HERE = Path(__file__).resolve().parent
+HS0 = json.loads((HERE.parent / 'references' / 'house_style.json').read_text())
 ap = argparse.ArgumentParser(); ap.add_argument('project'); ap.add_argument('--name', required=True)
 ap.add_argument('--preview', action='store_true'); ap.add_argument('--review', action='store_true')
-ap.add_argument('--vertical', type=float, default=0)
+ap.add_argument('--vertical', type=float, default=None)
+ap.add_argument('--no-review', action='store_true')
 a = ap.parse_args()
+if a.vertical is None: a.vertical = HS0['outputs']['vertical_seconds']
+if HS0['outputs']['review_copy'] and not a.no_review: a.review = True
 P, RAW, W = proj_paths(a.project)
 edl = load(W / 'edl.json'); FPS = edl['fps']
 OUT, ver = next_version_dir(P / 'done'); tag = f'v{ver}'
@@ -40,10 +44,10 @@ for r in edl['ranges']:
          '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-t', f'{d:.4f}', str(clip)])
 lst = W / 'concat.txt'; lst.write_text(''.join(f"file '{s}'\n" for s in segs))
 base = W / 'base.mp4'; run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-c', 'copy', str(base)])
-m = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(base), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json',
+m = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(base), '-af', f"loudnorm=I={HS0['audio']['lufs']}:TP=-1.5:LRA=11:print_format=json",
                     '-f', 'null', '-'], capture_output=True, text=True).stderr
 j = json.loads(m[m.rindex('{'):m.rindex('}') + 1])
-ln = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
+ln = (f"loudnorm=I={HS0['audio']['lufs']}:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
       f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
 clean = OUT / f'{stem}_CLEAN_roughcut_no_captions.mp4'
 run(['ffmpeg', '-y', '-v', 'error', '-i', str(base), '-c:v', 'copy', '-af', ln + ',aresample=48000', '-c:a', 'aac',
@@ -156,8 +160,12 @@ for s, e, txt in cues:
 (OUT / f'{stem}_COMPLIANCE.md').write_text('\n'.join(R) + '\n')
 
 # ---------- 5. optional review copy (burned captions) and vertical
-style = ('FontName=Inter SemiBold,FontSize=13,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,'
-         'Outline=1.6,Shadow=0.6,Alignment=2,MarginV=7')
+HS = C.style(); CS = HS['captions']
+ALIGN = {'bottom': 2, 'center': 10, 'centre': 10, 'top': 6}  # legacy SSA numbering used by force_style on SRT
+def ass(c, outline=1.6):
+    return (f"FontName={c['font']},FontSize={c['size']},PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,"
+            f"Outline={outline},Shadow=0.6,Alignment={ALIGN[c.get('position', 'bottom')]},MarginV={c['margin_v'] if c.get('position', 'bottom') not in ('center', 'centre') else 0}")
+style = ass(CS)
 def burn(src, srt, dst, vf_pre='', st=style, extra=()):
     vf = (vf_pre + ',' if vf_pre else '') + f"subtitles={srt}:force_style='{st}'"
     run(['ffmpeg', '-y', '-v', 'error', '-i', str(src), *extra, '-vf', vf, '-c:v', 'libx264', '-preset', preset, '-crf', crf,
@@ -169,9 +177,9 @@ if a.vertical:
     vend = (max(words_end) + 0.25) if words_end else a.vertical
     vend = min([vend] + [o for o in real_off if o > vend - 0.25])
     vs = OUT / f'{stem}_9x16_first{int(a.vertical)}s.srt'
-    C.write_srt(vs, C.build(edl, W, real_off, max_words=4, max_chars=24, limit=vend))
+    C.write_srt(vs, C.build(edl, W, real_off, max_words=CS['vertical']['max_words'], max_chars=CS['vertical']['max_chars'], limit=vend))
     burn(clean, vs, OUT / f'{stem}_9x16_first{int(a.vertical)}s.mp4', 'crop=ih*9/16:ih,scale=1080:1920',
-         'FontName=Inter Bold,FontSize=15,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2.2,Alignment=2,MarginV=95',
+         ass(CS['vertical'], 2.2),
          extra=('-t', f'{vend:.2f}'))
 
 # ---------- 6. brief + zip (no video: editors pull the MP4 / raw from Drive)

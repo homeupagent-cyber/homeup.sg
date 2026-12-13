@@ -38,7 +38,13 @@ def tokens(edl, W, offsets):
             g.append(dict(w))
     return g
 
-def build(edl, W, offsets, max_words=8, max_chars=44, limit=None):
+def style():
+    import json
+    return json.loads((HERE.parent / 'references' / 'house_style.json').read_text())
+
+def build(edl, W, offsets, max_words=None, max_chars=None, limit=None, case=None):
+    cs = style()['captions']
+    max_words = max_words or cs['max_words']; max_chars = max_chars or cs['max_chars']; case = case or cs['case']
     F = fixes()
     def fix(s):
         for a, b in F: s = re.sub(a, b, s)
@@ -57,6 +63,8 @@ def build(edl, W, offsets, max_words=8, max_chars=44, limit=None):
             c[2] = c[2][:1].upper() + c[2][1:]
         c[1] = max(c[1], c[0] + 0.6)
         if k + 1 < len(out): c[1] = min(c[1], out[k + 1][0] - 0.02)
+    if case == 'upper':
+        for c in out: c[2] = c[2].upper()
     if limit:
         out = [[s, min(e, limit), t] for s, e, t in out if s < limit - 0.2]
     return out

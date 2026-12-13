@@ -30,6 +30,24 @@ Use one folder per video, **outside the git repo**, so footage never gets commit
 
 ## Workflow
 
+### 0. Read the house style and learnings (every run)
+
+Read `references/house_style.json` and `references/learnings.md` before anything else, and follow them. They hold what the team has already decided: caption position and size, words per line, pause length, runtime targets, and lessons from past videos. If a learning conflicts with this file, the learning wins, because it is newer.
+
+### Pickers: ask with options, not open questions
+
+At every decision point, use the AskUserQuestion tool with 2 to 4 options. Put the recommended option first, marked (Recommended). Editors should be able to click through a whole edit. The standard pickers:
+
+| When | Question | Options |
+|---|---|---|
+| Start | What kind of video? | Warm VSL (past clients, 1:30 to 2:00) / Cold VSL (ads, 2 to 5 min) / YouTube long-form / Other |
+| Start | What do you need back? | Editor pack + review copy (Recommended) / Editor pack only / Also a 9:16 first-30s clip |
+| Start, if footage is missing | Script and B-roll? | Script in Drive (give link) / No script, cut from what was said / Paste the script |
+| After the edit list | Happy with these takes? | Looks good, cut it / Change some lines / Make it shorter / Make it longer |
+| Over the runtime target | What to cut? | List 2 to 4 concrete sections with their lengths, biggest saving first |
+| After delivery | Anything to change? | Captions (position, size, words per line) / Pacing (more or less pause) / Different take for a line / All good |
+| After any change | Keep this change? | Just this video / Save as house style for every video |
+
 ### 1. Set up
 
 Run `scripts/setup.sh` once per machine. It checks for ffmpeg and installs faster-whisper.
@@ -87,9 +105,9 @@ Run `build_edl.py <project>`. It does three things:
 
 ### 8. Make the pack
 
-Run `make_pack.py <project> --name "<Video name>" --review`.
-- `--review` adds an MP4 with burned-in captions for Tong Boon to watch on his phone.
-- `--vertical 30` adds a 9:16 clip of the first ~30s, ending on a sentence.
+Run `make_pack.py <project> --name "<Video name>"`. Defaults come from `house_style.json`: a review copy and a 9:16 clip, if set there.
+- The review copy is an MP4 with burned-in captions for Tong Boon to watch on his phone. `--no-review` skips it.
+- `--vertical 30` makes a 9:16 clip of the first ~30s, ending on a sentence. `--vertical 0` turns it off.
 - `--preview` gives a fast, low-quality encode for checking the cut yourself.
 
 Output goes to `done/vN/` and is never overwritten. Render time is about 4 to 5 minutes per minute of output on a 4-core CPU at high quality, and much faster for cached clips.
@@ -107,6 +125,35 @@ Output goes to `done/vN/` and is never overwritten. Render time is about 4 to 5 
 - Give the person the `done/vN/` folder: the zip (timelines, SRTs, cut map, brief) plus the clean MP4.
 - The Drive connector can't upload large videos. Say so, and ask them to drag the MP4 into the Drive `done/` folder.
 - Summarise in a few lines: runtime, number of cuts, which lines were dropped, and compliance flags that need a decision.
+
+## Iterating, and making the skill better over time
+
+Editing is a loop: render, watch, change, render again. Each round goes into a new `done/vN/`.
+
+**Quick changes and what to touch:**
+
+| Change | Edit | Re-run |
+|---|---|---|
+| Captions centre / top / bottom | `captions.position` in house_style.json | `make_pack.py` (cached clips make it quick) |
+| Captions bigger / smaller | `captions.size`, plus `margin_v` if moving | `make_pack.py` |
+| Fewer / more words per caption | `captions.max_words`, `max_chars` | `make_pack.py` |
+| ALL CAPS captions | `captions.case` = `upper` | `make_pack.py` |
+| Tighter / looser pauses | `cut.pause_trim_s`, `keep_breath_s` | `build_edl.py`, then `make_pack.py` |
+| Different take, or a line cut / restored | `work/picks.json` | `build_edl.py`, then `make_pack.py` |
+| Word misspelled in captions | add a line to `spelling_fixes.tsv` | `make_pack.py` |
+
+In CapCut the SRT carries the line breaks and timing. Font, size and position come from CapCut's own caption style (select all captions, then style once). The position and size settings shape the REVIEW copy and the 9:16 clip. Words per line and case shape the SRT too.
+
+**Make it stick:** after any change, ask the "Keep this change?" picker.
+- **Just this video:** change the project's working files only.
+- **Save as house style:**
+  1. Update `references/house_style.json`, or `spelling_fixes.tsv` / `compliance_terms.tsv`.
+  2. Add one line to `references/learnings.md`: date, who, what, why.
+  3. Tell the editor what changed.
+
+Lessons that aren't settings also go into `learnings.md`. For example: "for walk-and-talks, prefer takes where he's facing camera" or "Tong Boon prefers CTA before 1:15".
+
+**Share improvements with the team:** each editor has their own copy of the skill. When an editor has saved useful changes, zip their `homeup-vsl-roughcut` folder as `homeup-vsl-roughcut_<name>_<date>.skill`. They upload it to the Drive folder's `Suggestions` subfolder. The skill owner merges the good changes, especially lines in `learnings.md`, and publishes the next numbered `.skill` file for everyone.
 
 ## House rules (always)
 

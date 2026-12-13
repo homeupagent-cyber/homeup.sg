@@ -1,0 +1,17 @@
+{
+ "_note": "HomeUP house style for rough cuts. Claude reads this every run. Change it by asking Claude (e.g. 'captions in the centre, a bit bigger, save as house style'). Every saved change is logged in learnings.md.",
+ "captions": {
+  "max_words": 8,
+  "max_chars": 44,
+  "case": "sentence",
+  "position": "bottom",
+  "font": "Inter SemiBold",
+  "size": 13,
+  "margin_v": 7,
+  "vertical": {"max_words": 4, "max_chars": 24, "font": "Inter Bold", "size": 15, "position": "bottom", "margin_v": 95}
+ },
+ "cut": {"pause_trim_s": 0.55, "keep_breath_s": 0.18, "fps": 30},
+ "runtime_targets": {"warm_vsl": "1:30-2:00", "cold_vsl": "2:00-5:00", "youtube": "content-led, no repeats"},
+ "outputs": {"review_copy": true, "vertical_seconds": 30},
+ "audio": {"lufs": -14}
+}
