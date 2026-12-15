@@ -43,6 +43,7 @@ const footerSections: FooterSection[] = [
     links: [
       { title: "About", href: "/about" },
       { title: "Track record", href: "/track-record" },
+      { title: "HDB track record", href: "/track-record/hdb" },
       { title: "Press", href: "/press" },
       { title: "Our team", href: "/agents" },
       { title: "Listings", href: "/listings" },

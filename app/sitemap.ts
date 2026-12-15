@@ -129,6 +129,12 @@ function coreSitemapEntries(now: Date): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/track-record/hdb`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${SITE_URL}/press`,
       lastModified: now,
       changeFrequency: "monthly",
