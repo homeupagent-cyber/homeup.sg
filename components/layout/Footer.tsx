@@ -36,6 +36,7 @@ const footerSections: FooterSection[] = [
       { title: "Buy HDB", href: "/buy-hdb" },
       { title: "Buy condo / landed", href: "/buy-condo-landed" },
       { title: "Buy new launch", href: "/buy-new-launch" },
+      { title: "Private buyer track record", href: "/buy/private-buyer-track-record" },
     ],
   },
   {
@@ -44,7 +45,6 @@ const footerSections: FooterSection[] = [
       { title: "About", href: "/about" },
       { title: "Track record", href: "/track-record" },
       { title: "HDB track record", href: "/track-record/hdb" },
-      { title: "Private buyer track record", href: "/track-record/private-buyers" },
       { title: "Press", href: "/press" },
       { title: "Our team", href: "/agents" },
       { title: "Listings", href: "/listings" },

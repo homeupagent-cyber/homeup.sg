@@ -1205,7 +1205,7 @@ export function hdbTrackRecordSchema() {
 }
 
 /**
- * /track-record/private-buyers: a WebPage node, like the other track record pages. No
+ * /buy/private-buyer-track-record: a WebPage node, like the other track record pages. No
  * ItemList: the standout rows are a selection of 56 purchases, not the full record, and the
  * growth figures are indicative only, so they are kept out of structured data. The breadcrumb
  * is added separately with breadcrumbSchema().

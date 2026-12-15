@@ -1,5 +1,5 @@
 /**
- * Private property buyer track record page (/track-record/private-buyers).
+ * Private property buyer track record page (/buy/private-buyer-track-record).
  *
  * To refresh: replace the data object in lib/data/track-record-private-buyers.ts and
  * redeploy. Every count, tile, row and chip is worked out from it.
@@ -29,7 +29,7 @@ export default function PrivateBuyersTrackRecordPage() {
           privateBuyersTrackRecordSchema(),
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Track record", path: "/track-record" },
+            { name: "Buy", path: "/buy" },
             { name: "Private buyer track record", path: PRIVATE_BUYERS_PATH },
           ]),
         ]}

@@ -1,5 +1,5 @@
 /**
- * Private property buyer track record (/track-record/private-buyers): every number, tile,
+ * Private property buyer track record (/buy/private-buyer-track-record): every number, tile,
  * row and chip on the page is worked out here from the data object below, so a refresh is a
  * data-only change (replace the object, redeploy).
  *
@@ -181,7 +181,7 @@ export const PRIVATE_BUYERS_TRACK_RECORD: PrivateBuyersTrackRecord = {
 // Derived values
 // ---------------------------------------------------------------------------
 
-export const PRIVATE_BUYERS_PATH = "/track-record/private-buyers";
+export const PRIVATE_BUYERS_PATH = "/buy/private-buyer-track-record";
 
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = [
