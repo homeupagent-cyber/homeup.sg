@@ -16,6 +16,7 @@ import {
   TRACK_RECORD_META,
 } from "@/lib/data/track-record";
 import { HDB_TRACK_RECORD_PATH, HDB_VIEW } from "@/lib/data/track-record-hdb";
+import { PRIVATE_BUYERS_PATH, PRIVATE_VIEW } from "@/lib/data/track-record-private-buyers";
 import {
   CEA_LICENSE,
   CEA_PUBLIC_REGISTER_URL,
@@ -296,12 +297,12 @@ export function TrackRecordContent() {
 
       <section
         id="hdb-full-record"
-        aria-label="The full HDB record, sellers and buyers"
+        aria-label="The full record for HDB and private property"
         className={`section-padding bg-white ${SECTION_RULE}`}
       >
         <div className="container-page">
           <div className="mx-auto max-w-3xl">
-            <h2 className="section-title !text-left">The full HDB record, sellers and buyers</h2>
+            <h2 className="section-title !text-left">The full record for HDB and private property</h2>
             <p className={`mt-4 ${PROSE}`}>
               Our HDB track record page lists all {HDB_VIEW.deals} HDB resale deals on Yeo Tong
               Boon&apos;s CEA public register since {HDB_VIEW.registerStartYear}, with the flats we
@@ -314,6 +315,18 @@ export function TrackRecordContent() {
               className="mt-4 inline-flex text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700"
             >
               See the HDB track record
+            </Link>
+            <p className={`mt-8 ${PROSE}`}>
+              Our private property buyer track record page lists the {PRIVATE_VIEW.homes} private
+              homes Yeo Tong Boon represented buyers on since {PRIVATE_VIEW.registerStart}, with
+              the districts they cover. Its buyer ranking covers a different period from the 2025
+              figures above, so those numbers are not directly comparable either.
+            </p>
+            <Link
+              href={PRIVATE_BUYERS_PATH}
+              className="mt-4 inline-flex text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700"
+            >
+              See the private buyer track record
             </Link>
           </div>
         </div>

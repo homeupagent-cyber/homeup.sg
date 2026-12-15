@@ -69,6 +69,12 @@ export const HOMEUP_NAV_MENU: MenuItem[] = [
         icon: <Sparkles className="size-5 shrink-0 text-amber-600" />,
         url: "/buy-new-launch",
       },
+      {
+        title: "Private buyer track record",
+        description: "Every purchase on the CEA register",
+        icon: <Award className="size-5 shrink-0 text-amber-600" />,
+        url: "/buy/private-buyer-track-record",
+      },
     ],
   },
   { title: "Listings", url: "/listings" },
