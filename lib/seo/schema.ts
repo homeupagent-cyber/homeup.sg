@@ -16,6 +16,12 @@ import {
   TRACK_RECORD_META,
 } from "@/lib/data/track-record";
 import {
+  HDB_TRACK_RECORD_META,
+  HDB_TRACK_RECORD_PATH,
+  HDB_VIEW,
+  dealDateLabel,
+} from "@/lib/data/track-record-hdb";
+import {
   CONDO_RECORD_DATA,
   CONDO_RECORD_FAQS,
   CONDO_RECORD_PRICES_PATH,
@@ -1153,4 +1159,42 @@ export function condoRecordPricesSchema() {
     },
     faqs: CONDO_RECORD_FAQS,
   });
+}
+
+/**
+ * /track-record/hdb: a WebPage and an ItemList of every deal row on the page, built from
+ * lib/data/track-record-hdb.ts. The WebPage points at the sitewide `#website` and
+ * `#organization` nodes rather than defining its own. The breadcrumb is added separately
+ * with breadcrumbSchema().
+ */
+export function hdbTrackRecordSchema() {
+  const pageUrl = `${SITE_URL}${HDB_TRACK_RECORD_PATH}`;
+  const rows = HDB_VIEW.yearGroups.flatMap((group) => group.rows);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: HDB_TRACK_RECORD_META.title,
+        description: HDB_TRACK_RECORD_META.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": ORG_ID },
+        dateModified: HDB_VIEW.asOf,
+        mainEntity: { "@id": `${pageUrl}#deals` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${pageUrl}#deals`,
+        name: `HDB resale deals on Tong Boon's CEA public register, ${HDB_VIEW.registerPeriod}`,
+        numberOfItems: rows.length,
+        itemListElement: rows.map((row, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: `${dealDateLabel(row.iso)}: ${row.town}, ${row.represented === "seller" ? "sold" : "bought"}`,
+        })),
+      },
+    ],
+  };
 }

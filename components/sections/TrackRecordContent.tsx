@@ -15,6 +15,7 @@ import {
   TRACK_RECORD_FAQS,
   TRACK_RECORD_META,
 } from "@/lib/data/track-record";
+import { HDB_TRACK_RECORD_PATH, HDB_VIEW } from "@/lib/data/track-record-hdb";
 import {
   CEA_LICENSE,
   CEA_PUBLIC_REGISTER_URL,
@@ -289,6 +290,31 @@ export function TrackRecordContent() {
               period in which the result was achieved and because it is closed, not because it
               is the most flattering window available.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="hdb-full-record"
+        aria-label="The full HDB record, sellers and buyers"
+        className={`section-padding bg-white ${SECTION_RULE}`}
+      >
+        <div className="container-page">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="section-title !text-left">The full HDB record, sellers and buyers</h2>
+            <p className={`mt-4 ${PROSE}`}>
+              Our HDB track record page lists all {HDB_VIEW.deals} HDB resale deals on Yeo Tong
+              Boon&apos;s CEA public register since {HDB_VIEW.registerStartYear}, with the flats we
+              sold and the flats we bought, town by town. Its rankings cover{" "}
+              {HDB_VIEW.rankingPeriod}, a different period from the 2025 calendar year figures
+              above, so the two sets of numbers are not directly comparable.
+            </p>
+            <Link
+              href={HDB_TRACK_RECORD_PATH}
+              className="mt-4 inline-flex text-sm font-semibold text-primary-600 transition-colors hover:text-primary-700"
+            >
+              See the HDB track record
+            </Link>
           </div>
         </div>
       </section>
