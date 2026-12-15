@@ -62,6 +62,8 @@ export const WHATSAPP_MESSAGES = {
     "Hi, I'm a journalist and would like to reach HomeUP for comment or an interview.",
   trackRecordHdb:
     "Hi, I read your HDB track record and would like to find out more about working with HomeUP.",
+  trackRecordPrivateBuyers:
+    "Hi, I read your private property buyer track record and would like to find out more about buying with HomeUP.",
 } as const;
 
 export type WhatsAppMessageKey = keyof typeof WHATSAPP_MESSAGES;

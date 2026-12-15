@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Camera, Home, KeyRound, SquareCheckBig, Tag, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -6,6 +5,7 @@ import {
   DarkCta,
   Green,
   MINT_BORDER,
+  PageSection,
   PILL_DARK,
   ProofStrip,
   SectionHead,
@@ -128,22 +128,6 @@ function DealList({ rows }: { rows: DealRow[] }) {
   );
 }
 
-function Section({
-  labelledBy,
-  className = "",
-  children,
-}: {
-  labelledBy: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={labelledBy} className={className}>
-      <div className="container-page">{children}</div>
-    </section>
-  );
-}
-
 export function HdbTrackRecordContent() {
   return (
     <>
@@ -258,7 +242,7 @@ export function HdbTrackRecordContent() {
       </section>
 
       {/* 4. Across Singapore */}
-      <Section labelledBy="h-towns" className="pb-6 pt-14 sm:pt-16">
+      <PageSection labelledBy="h-towns" className="pb-6 pt-14 sm:pt-16">
         <div className="flex flex-col gap-5">
           <SectionHead
             id="h-towns"
@@ -294,10 +278,10 @@ export function HdbTrackRecordContent() {
             )}
           </ul>
         </div>
-      </Section>
+      </PageSection>
 
       {/* 5. The full record */}
-      <Section labelledBy="h-record" className="pb-6 pt-12">
+      <PageSection labelledBy="h-record" className="pb-6 pt-12">
         <div className="flex flex-col gap-5">
           <SectionHead
             id="h-record"
@@ -324,10 +308,10 @@ export function HdbTrackRecordContent() {
             ))}
           </div>
         </div>
-      </Section>
+      </PageSection>
 
       {/* 6. Call to action and footnote */}
-      <Section labelledBy="h-next" className="pb-16 pt-10 sm:pb-[72px]">
+      <PageSection labelledBy="h-next" className="pb-16 pt-10 sm:pb-[72px]">
         <h2 id="h-next" className="sr-only">
           Next step
         </h2>
@@ -346,7 +330,7 @@ export function HdbTrackRecordContent() {
             {CEA_LICENSE}.
           </TrackRecordFootnote>
         </div>
-      </Section>
+      </PageSection>
     </>
   );
 }

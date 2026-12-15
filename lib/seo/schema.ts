@@ -16,6 +16,11 @@ import {
   TRACK_RECORD_META,
 } from "@/lib/data/track-record";
 import {
+  PRIVATE_BUYERS_META,
+  PRIVATE_BUYERS_PATH,
+  PRIVATE_VIEW,
+} from "@/lib/data/track-record-private-buyers";
+import {
   HDB_TRACK_RECORD_META,
   HDB_TRACK_RECORD_PATH,
   HDB_VIEW,
@@ -1194,6 +1199,31 @@ export function hdbTrackRecordSchema() {
           position: i + 1,
           name: `${dealDateLabel(row.iso)}: ${row.town}, ${row.represented === "seller" ? "sold" : "bought"}`,
         })),
+      },
+    ],
+  };
+}
+
+/**
+ * /track-record/private-buyers: a WebPage node, like the other track record pages. No
+ * ItemList: the standout rows are a selection of 56 purchases, not the full record, and the
+ * growth figures are indicative only, so they are kept out of structured data. The breadcrumb
+ * is added separately with breadcrumbSchema().
+ */
+export function privateBuyersTrackRecordSchema() {
+  const pageUrl = `${SITE_URL}${PRIVATE_BUYERS_PATH}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: PRIVATE_BUYERS_META.title,
+        description: PRIVATE_BUYERS_META.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": ORG_ID },
+        dateModified: PRIVATE_VIEW.asOf,
       },
     ],
   };

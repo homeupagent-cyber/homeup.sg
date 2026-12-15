@@ -59,6 +59,23 @@ export function ProofStrip({ label, items }: { label: string; items: ProofItem[]
   );
 }
 
+/** A page section: labelled by its heading, content in the site's page container. */
+export function PageSection({
+  labelledBy,
+  className = "",
+  children,
+}: {
+  labelledBy: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={labelledBy} className={className}>
+      <div className="container-page">{children}</div>
+    </section>
+  );
+}
+
 /** Eyebrow, two-tone heading and optional sub line for a section. */
 export function SectionHead({
   id,
@@ -95,15 +112,18 @@ export function DarkCta({
   title,
   sub,
   messageKey,
+  pill = "Next step",
 }: {
   title: string;
   sub: string;
   messageKey: WhatsAppMessageKey;
+  /** The small label above the title. */
+  pill?: string;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-neutral-900 p-6 sm:p-9">
       <div className="flex flex-1 basis-[300px] flex-col items-start gap-2">
-        <span className={PILL_DARK}>Next step</span>
+        <span className={PILL_DARK}>{pill}</span>
         <p className="m-0 font-display text-2xl font-extrabold leading-tight tracking-tight text-white">{title}</p>
         <p className="m-0 text-[15px] text-neutral-200">{sub}</p>
       </div>
