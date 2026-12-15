@@ -283,8 +283,8 @@ export function PrivateBuyersTrackRecordContent() {
             valuation or a forecast; figures exclude stamp duty, legal fees and interest. Highlights are selected from{" "}
             {V.footnote.selectedFrom} buyer-side private purchases on the CEA public register ({V.registerPeriod}).{" "}
             {V.footnote.enoughSales} of them have enough recent sales to estimate a value today, and {V.footnote.up} of
-            those are up. Past performance does not guarantee future results. Past results do not guarantee future
-            prices. Yeo Tong Boon, CEA {V.registerNo}. C&amp;H Properties Pte Ltd, Licence {CEA_LICENSE}.
+            those are up. Past performance does not guarantee future results. Yeo Tong Boon, CEA {V.registerNo}.
+            C&amp;H Properties Pte Ltd, Licence {CEA_LICENSE}.
           </TrackRecordFootnote>
         </div>
       </PageSection>
